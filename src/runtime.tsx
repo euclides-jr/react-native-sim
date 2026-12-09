@@ -1,25 +1,26 @@
-import React, { act } from "react";
+import type React from "react";
+import { act } from "react";
 import { createRoot, type TestInstance } from "test-renderer";
 import { MemoryEngine, type Engine, type View } from "./engine.ts";
+import { flattenStyle } from "./compat/react-native.tsx";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-export const ViewHost = (props: any) => React.createElement("View", props);
-
-export const Text = (props: any) => React.createElement("Text", props);
-
-export const Pressable = (props: any) =>
-  React.createElement("Pressable", props);
-
-export const TextInput = (props: any) =>
-  React.createElement("TextInput", props);
+export {
+  View as ViewHost,
+  Text,
+  Pressable,
+  TextInput,
+} from "./compat/react-native.tsx";
 
 function isHidden(node: TestInstance): boolean {
   return (
     node.props.hidden === true ||
-    node.props.accessibilityElementsHidden === true
+    node.props.accessibilityElementsHidden === true ||
+    node.props["aria-hidden"] === true ||
+    flattenStyle(node.props.style).display === "none"
   );
 }
 

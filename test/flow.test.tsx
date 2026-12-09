@@ -1,10 +1,26 @@
 import React, { useState } from "react";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mount, Text, TextInput, Pressable } from "../src/runtime.tsx";
-import { Stack } from "../src/navigation.tsx";
+import { Text, TextInput, Pressable } from "react-native";
+import { mount } from "../src/runtime.tsx";
+import {
+  NavigationContainer,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
+import {
+  createNativeStackNavigator,
+  type NativeStackNavigationProp,
+  type NativeStackScreenProps,
+} from "@react-navigation/native-stack";
 
-function Start({ navigation }: any) {
+type Routes = { Start: undefined; Form: undefined; Done: { email: string } };
+
+const Stack = createNativeStackNavigator<Routes>();
+
+function Start() {
+  const navigation = useNavigation<NativeStackNavigationProp<Routes>>();
+
   return (
     <Pressable
       accessibilityLabel="Start"
@@ -13,7 +29,7 @@ function Start({ navigation }: any) {
   );
 }
 
-function Form({ navigation }: any) {
+function Form({ navigation }: NativeStackScreenProps<Routes, "Form">) {
   const [email, setEmail] = useState("");
 
   return (
@@ -31,7 +47,10 @@ function Form({ navigation }: any) {
   );
 }
 
-function Done({ route, navigation }: any) {
+function Done() {
+  const navigation = useNavigation<NativeStackNavigationProp<Routes>>();
+  const route = useRoute<NativeStackScreenProps<Routes, "Done">["route"]>();
+
   return (
     <>
       <Text>{route.params.email}</Text>
@@ -45,7 +64,16 @@ function Done({ route, navigation }: any) {
 
 test("multi-screen flow", async () => {
   const app = await mount(
-    <Stack initialRoute="Start" screens={{ Start, Form, Done }} />,
+    <NavigationContainer>
+      <Stack.Navigator
+        initialRouteName="Start"
+        screenOptions={{ headerShown: false, animation: "none" }}
+      >
+        <Stack.Screen name="Start" component={Start} />
+        <Stack.Screen name="Form" component={Form} />
+        <Stack.Screen name="Done" component={Done} />
+      </Stack.Navigator>
+    </NavigationContainer>,
   );
 
   try {

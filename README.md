@@ -4,13 +4,13 @@ A Node.js application-flow simulator, not a drop-in React Native replacement yet
 
 ## Run
 
-Node 22+: `npm ci` installs the locked dependencies. `npm test` runs the engine, runtime regression tests, and example navigation flow. `npm run typecheck` checks the source and tests in strict mode. `npm run test:engine` runs the dependency-free engine tests without installing dependencies.
+Node 22.15+ or Node 24+: `npm ci` installs the locked dependencies. `npm test` runs the engine, compatibility contracts, runtime regression tests, and example navigation flow. `npm run typecheck` checks the source and tests in strict mode. `npm run test:engine` runs the dependency-free engine tests without installing dependencies.
 
 The React adapter uses [`test-renderer`](https://github.com/mdjastrzebski/test-renderer) 1.1.0, matching React 19.1's reconciler compatibility line. It renders with `createRoot()` and flushes updates with React's async `act()`.
 
 ## Development checks
 
-Development tooling requires Node 22.13+ or Node 24+. Run `npm run check` for lint,
+Development tooling requires Node 22.15+ or Node 24+. Run `npm run check` for lint,
 formatting, strict TypeScript checking, and all tests.
 Use `npm run lint:fix` for automatic lint fixes and `npm run format` to format files.
 The individual checks are `npm run lint`, `npm run format:check`,
@@ -35,17 +35,44 @@ autofixable with `npm run lint:fix`; Prettier preserves their blank lines.
 
 - `src/engine.ts`: serializable tree, visibility-aware queries, replaceable Engine contract.
 - `src/runtime.tsx`: React adapter over the renderer's host tree, synthetic press and text change, host snapshots after interactions; nested text labels and read-only input enforcement.
-- `src/navigation.tsx`: actual React Navigation StackRouter with a minimal custom React stack; not NavigationContainer or native-stack compatibility.
-- `test/flow.test.tsx`: Start → Form → Done → Back, passing route parameters and checking hidden screens.
+- `src/register.mjs`: Node module-resolution hooks for the simulation adapters and React Navigation's native container hooks; registered before application imports.
+- `src/compat/`: React Native host primitives and the fixed safe-area fixture needed by the navigator.
+- `test/flow.test.tsx`: typed Start → Form → Done → Back flow using standard package imports and real navigation hooks; checks route parameters, hidden screens, and retained form state.
+- `test/compatibility.test.tsx`: executable module-resolution and adapter contracts. See [the supported compatibility surface](docs/compatibility.md).
+
+## React Native imports and navigation
+
+Run application tests with the same registration as `npm test`:
+
+```sh
+node --import tsx --import ./src/register.mjs --test test/flow.test.tsx
+```
+
+The hooks must load before any application or navigation module. Application code
+can import `View`, `Text`, `Pressable`, and `TextInput` from `react-native`,
+`NavigationContainer` from `@react-navigation/native`, and
+`createNativeStackNavigator` from `@react-navigation/native-stack`.
+Use `screenOptions={{ headerShown: false, animation: "none" }}` for the supported
+headless navigation contract. The example uses these imports directly rather than
+substituting a local navigator.
 
 ## Limitations
 
-Example imports local host primitives, not react-native. No native module registry, real navigation hooks, lifecycle events, network interception, layout, gesture simulation or async waiting yet. IDs are snapshot-local; events call handlers directly, not the RN responder system. Unsupported interactions throw. The engine is a snapshot query layer, not a complete native platform. No performance claims.
+React Native compatibility covers a small, tested headless surface, not the full
+platform. The official navigator uses its portable JS view under Node; it does not
+exercise iOS/Android native-stack implementations or `react-native-screens`.
+Safe-area values are fixed fixtures. No native module registry, hardware-event
+delivery, native transitions, network interception, layout, gestures, native refs,
+or async waiting yet. IDs are snapshot-local; events call handlers directly, not
+the RN responder system. Unsupported exports and deep imports fail; native URL
+operations and animated transitions throw. No performance claims. React Native's
+installed types describe a broader API than the simulator implements, so the
+compatibility contracts define the supported runtime behavior.
 
 ## Next milestone
 
 1. Run the tests and strict type checking in CI.
-2. Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack.
+2. **Done:** Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack. Verified by package-import contracts and the official native-stack flow with React Navigation hooks.
 3. Add focus/blur and native back events, safe area and screens adapters; test real application imports.
 4. Add native module registry and deterministic scheduling; fail on unsupported modules.
 5. Benchmark snapshot and mutation costs; consider napi-rs implementation of Engine, with batched mutations and stable IDs only if profiling warrants it.
