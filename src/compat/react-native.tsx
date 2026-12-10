@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useRef } from "react";
+
+export { BackHandler } from "./back-handler.ts";
 
 function host(type: string) {
   return function Host({ ref: _ref, ...props }: any) {
@@ -76,7 +78,21 @@ class AnimatedValue {
   setValue(value: number) {
     this.value = value;
   }
+
+  __getValue() {
+    return this.value;
+  }
 }
+
+export function useAnimatedValue(value: number) {
+  const ref = useRef<AnimatedValue | null>(null);
+
+  ref.current ??= new AnimatedValue(value);
+
+  return ref.current;
+}
+
+export const StatusBar = { currentHeight: 0 };
 
 function unsupportedAnimation(): never {
   throw new Error("Animated transitions are not supported by react-native-sim");
@@ -90,6 +106,16 @@ export const Animated = {
   createAnimatedComponent: <T,>(component: T): T => component,
   timing: unsupportedAnimation,
   spring: unsupportedAnimation,
+  add: (value: AnimatedValue, offset: number) => ({
+    __getValue: () => value.__getValue() + offset,
+  }),
+  // The native JS navigator binds header measurement even with headers hidden.
+  // Invoking it requires layout support, which this simulator does not provide.
+  event: () => () => {
+    throw new Error(
+      "Native animated events are not supported by react-native-sim",
+    );
+  },
 };
 
 export const Easing = {
@@ -97,25 +123,6 @@ export const Easing = {
   quad: (value: number) => value * value,
   inOut: (easing: (value: number) => number) => (value: number) =>
     value < 0.5 ? easing(value * 2) / 2 : 1 - easing((1 - value) * 2) / 2,
-};
-
-const backListeners = new Set<() => boolean>();
-
-export const BackHandler = {
-  addEventListener(event: string, handler: () => boolean) {
-    if (event !== "hardwareBackPress")
-      throw new Error(`Unsupported back event: ${event}`);
-    backListeners.add(handler);
-
-    return {
-      remove: () => {
-        backListeners.delete(handler);
-      },
-    };
-  },
-  exitApp(): never {
-    throw new Error("Native app exit is not supported by react-native-sim");
-  },
 };
 
 function unsupportedLinking(): never {

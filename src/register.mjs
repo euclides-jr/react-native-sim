@@ -7,6 +7,10 @@ globalThis.cancelAnimationFrame ??= (handle) => clearTimeout(handle);
 const adapters = new Map([
   ["react-native", new URL("./compat/react-native.tsx", import.meta.url).href],
   [
+    "react-native-screens",
+    new URL("./compat/screens.tsx", import.meta.url).href,
+  ],
+  [
     "react-native-safe-area-context",
     new URL("./compat/safe-area.tsx", import.meta.url).href,
   ],
@@ -20,6 +24,19 @@ registerHooks({
 
     if (specifier.startsWith("react-native/")) {
       throw new Error(`Unsupported React Native deep import: ${specifier}`);
+    }
+
+    // Load native-stack's JS integration against the screens adapter, without
+    // loading any UIKit/Android implementation.
+    if (
+      context.parentURL?.includes(
+        "/@react-navigation/native-stack/lib/module/",
+      ) &&
+      /^\.\.\/views\/NativeStackView(\.js)?$|^\.\/views\/NativeStackView(\.js)?$/.test(
+        specifier,
+      )
+    ) {
+      return nextResolve(specifier.replace(/(\.js)?$/, ".native.js"), context);
     }
 
     // Node doesn't perform Metro's native extension selection. The container's

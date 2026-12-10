@@ -11,6 +11,8 @@ than this runtime supports.
 - `src/runtime.tsx`: React host-tree snapshots and synthetic interactions.
 - `src/register.mjs`: explicit process bootstrap and module resolution.
 - `src/compat/`: bounded platform adapters and fixed fixtures.
+- `examples/navigation-app.tsx`: application fixture importing public packages;
+  type checked and linted alongside the implementation.
 - `test/compatibility.test.tsx`: package-import and unsupported-operation contracts.
 - `test/flow.test.tsx`: official React Navigation integration.
 
@@ -25,8 +27,9 @@ than this runtime supports.
   Snapshots and query results must not expose mutable engine state. IDs are local
   to a snapshot; do not retain them across commits.
 - Keep module interception explicit and narrow. Verify which implementation
-  actually loads; a portable JS view passing is not evidence that native screens
-  or `.native` code ran. Do not hand-edit `node_modules` or generated lockfiles.
+  actually loads; executing the native JS view with adapters is not evidence that
+  UIKit or Android native screens ran. Do not hand-edit `node_modules` or generated
+  lockfiles.
 - Unsupported behavior must fail clearly or remain explicitly documented as a
   fixture. Do not add blanket native-module mocks, empty successful fallbacks, or
   dummy browser globals just to make a test pass.

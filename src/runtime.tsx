@@ -3,6 +3,9 @@ import { act } from "react";
 import { createRoot, type TestInstance } from "test-renderer";
 import { MemoryEngine, type Engine, type View } from "./engine.ts";
 import { flattenStyle } from "./compat/react-native.tsx";
+import { BackScope } from "./compat/back-handler.ts";
+import { validateMetrics } from "./compat/safe-area.tsx";
+import type { Metrics } from "react-native-safe-area-context";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -37,9 +40,24 @@ export async function mount(
   engine: Engine = new MemoryEngine(),
 ) {
   const renderer = createRoot({ textComponentTypes: ["Text"] });
+  const backScope = new BackScope();
+  let closed = false;
   let nodes = new Map<number, TestInstance>();
 
+  function ensureOpen() {
+    if (closed) throw new Error("App is closed");
+  }
+
+  async function update(callback: () => void | Promise<void>) {
+    ensureOpen();
+    await backScope.run(async () => {
+      await act(callback);
+    });
+    sync();
+  }
+
   function sync() {
+    ensureOpen();
     nodes = new Map();
     let id = 0;
 
@@ -73,10 +91,28 @@ export async function mount(
     });
   }
 
-  await act(async () => {
-    renderer.render(element);
-  });
-  sync();
+  async function close() {
+    if (closed) return;
+    try {
+      await backScope.run(async () => {
+        await act(async () => renderer.unmount());
+      });
+    } finally {
+      closed = true;
+      backScope.clear();
+      nodes.clear();
+      engine.reset();
+    }
+  }
+
+  try {
+    await update(async () => {
+      renderer.render(element);
+    });
+  } catch (error) {
+    await close();
+    throw error;
+  }
 
   async function invoke(label: string, handler: string, ...args: unknown[]) {
     sync();
@@ -88,10 +124,9 @@ export async function mount(
       throw new Error("Read-only view");
     if (typeof node.props[handler] !== "function")
       throw new Error(`Unsupported interaction: ${handler}`);
-    await act(async () => {
+    await update(async () => {
       await node.props[handler](...args);
     });
-    sync();
   }
 
   return {
@@ -103,9 +138,32 @@ export async function mount(
 
       return engine.find(label);
     },
-    async close() {
-      await act(async () => renderer.unmount());
-      engine.reset();
+    async back(): Promise<boolean> {
+      let handled = false;
+
+      await update(async () => {
+        handled = backScope.dispatch();
+      });
+
+      return handled;
     },
+    async setSafeArea(metrics: Metrics, label?: string) {
+      ensureOpen();
+      validateMetrics(metrics);
+      const providers = renderer.container.queryAll(
+        (node) =>
+          node.type === "SafeAreaProvider" &&
+          (label === undefined || node.props.accessibilityLabel === label),
+      );
+
+      if (providers.length !== 1)
+        throw new Error(
+          `Expected one safe-area provider, found ${providers.length}; specify its accessibility label`,
+        );
+      await update(async () => {
+        providers[0].props.onInsetsChange({ nativeEvent: metrics });
+      });
+    },
+    close,
   };
 }

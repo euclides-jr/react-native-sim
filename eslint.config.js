@@ -14,7 +14,11 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
-    files: ["src/**/*.{ts,tsx}", "test/**/*.{ts,tsx}"],
+    files: [
+      "src/**/*.{ts,tsx}",
+      "test/**/*.{ts,tsx}",
+      "examples/**/*.{ts,tsx}",
+    ],
     extends: [tseslint.configs.recommended],
     rules: {
       "@typescript-eslint/consistent-type-imports": "error",
@@ -31,7 +35,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/**/*.tsx", "test/**/*.tsx"],
+    files: ["src/**/*.tsx", "test/**/*.tsx", "examples/**/*.tsx"],
     plugins: { "react-hooks": reactHooks },
     rules: {
       "react-hooks/rules-of-hooks": "error",
