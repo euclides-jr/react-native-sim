@@ -99,7 +99,7 @@ preset/runtime entries, with a separate ordinary Jest project. Resolver,
 transformation, navigation, mocks, timer ownership, automatic teardown, and
 module-reload rejection have executable coverage. See [the Jest contract](jest.md)
 for the supported CommonJS execution profile and RNTL interoperability findings.
-Shared app bootstrap and helper simplification remain milestone 8.
+Shared app bootstrap and helper simplification are implemented in milestone 8.
 
 ### Implementation
 
@@ -140,9 +140,18 @@ interoperability needs a separately documented adapter.
 
 ## Milestone 8 Simple setup and bootstrap
 
+Implementation status: configure/render, provider wrappers, per-render adapter
+overrides, lazy static native-spec handles, and shared consumer setup are
+implemented. Ordinary consumer tests use renderLogin with static application
+imports and automatic cleanup. Infrastructure diagnostics live in the repository test/jest suite, outside the
+consumer fixture; its Node tests retain only installation/loading probes.
+The installed consumer also runs the actual RN 0.80.2 Jest preset in a separate
+project, preserving its setup and timer behavior. Import-time native method calls
+and constants still require the documented deferred-import helper path.
+
 ### Implementation
 
-1. Replace consumer.test.tsx's infrastructure-heavy setup with one shared Jest
+1. Replace the original consumer.test.tsx's infrastructure-heavy setup with one shared Jest
    configuration and one application test utility. Keep factories, transport
    fixtures, and provider defaults in that utility; keep engine recording and
    package-resolution diagnostics in dedicated contract tests.
@@ -360,10 +369,8 @@ support a stable budget.
 
 ## Next implementation slice
 
-Start milestone 8 by simplifying the consumer's application helper and native-spec
-bootstrap on top of the verified Jest integration. Keep package-resolution and
-recording-engine diagnostics in contract tests. Expand the existing automatic
-cleanup and public mount interface into the documented simple application workflow.
-Preserve node:test as an internal harness where useful; it is not a consumer
-adoption requirement. Resolve the remaining loader blockers in milestone 9 and
-query blockers in milestone 10.
+Start milestone 9 with the remaining general package interface and loader blockers
+C01/C02/C06. Preserve the simple Jest configure/render workflow and automatic
+cleanup while extending platform and asset resolution. Keep diagnostics in
+contract tests and use C05 for the milestone 10 action-query regression rather
+than changing the application's button markup.

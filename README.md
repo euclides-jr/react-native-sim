@@ -3,9 +3,10 @@
 A Node.js application-flow simulator, not a drop-in React Native replacement yet.
 
 An opt-in [Jest integration](docs/jest.md) now supports the installed consumer on
-Jest 30.5.2. Use the `react-native-sim-prototype/jest` preset and import mount or
-createSimulator from `react-native-sim-prototype/jest/runtime`; run normal Jest
-without Node preload flags. Simpler application bootstrap is the next milestone.
+Jest 30.5.2. Use the `react-native-sim-prototype/jest` preset, register app-native factories once
+with configure in shared Jest setup, and render through
+`react-native-sim-prototype/jest/runtime`. Static spec handles, provider wrappers,
+and automatic cleanup work without per-test bootstrap or Node preload flags.
 
 ## Run
 
@@ -19,7 +20,9 @@ Development tooling requires Node 22.24+ or Node 24.24+. Run `npm run check` for
 formatting, strict TypeScript checking, and all tests.
 Use `npm run lint:fix` for automatic lint fixes and `npm run format` to format files.
 The individual checks are `npm run lint`, `npm run format:check`,
-`npm run typecheck`, and `npm test`.
+`npm run typecheck`, `npm test`, `npm run test:jest`, and `npm run test:consumer`.
+The simulator owns the Jest diagnostics in test/jest; the external consumer
+demonstrates shared setup and application assertions without engine instrumentation.
 
 [GitHub Actions CI](https://github.com/euclides-jr/react-native-sim/actions/workflows/ci.yml)
 runs these checks on Ubuntu with Node 22, 24, and 26 for pushes to `main` and pull
@@ -151,11 +154,11 @@ and snapshot/batching optimization.
 5. **Done:** Benchmark snapshot and mutation costs with independent repeats and CPU profiling. Full-snapshot copies dominate; defer napi-rs and stable IDs pending a measured incremental/batched protocol experiment. See [the baseline](docs/performance-baseline.md).
 6. **Fixture implemented:** Add a separate npm consumer, installation/bootstrap smoke tests, and an executable [compatibility inventory](docs/consumer-compatibility.md). Full-app and button-submission blockers remain explicit. An independently developed second pilot is still outstanding; no existing-app adoption claim is made.
 7. **Implemented:** Add required Jest integration through a public preset/runtime entry, with verified resolution, transforms, mocks, timer ownership, teardown, and consumer tests run by Jest. See the Jest contract for supported versions and limitations.
-8. **Next:** Simplify setup/bootstrap with a shared app render helper, public imports, import-time native spec handling, and automatic cleanup. Ordinary tests should follow familiar Jest patterns without manual simulation-lifetime orchestration.
-9. Complete public package exports and the consumer's platform/asset loading requirements. Queries, components, services, and isolation follow in milestones 10–13; snapshot/batching optimization moves to milestone 14.
+8. **Implemented:** Simplify setup/bootstrap with configure/render, shared app helpers, provider wrappers, static native-spec handles, and automatic cleanup. Ordinary tests use familiar Jest patterns; diagnostics stay in contract tests. The consumer also verifies coexistence with the actual RN Jest preset.
+9. **Next:** Complete public package exports and the consumer's platform/asset loading requirements. Queries, components, services, and isolation follow in milestones 10–13; snapshot/batching optimization moves to milestone 14.
 
 Run `npm run test:consumer` to install the consumer's locked dependencies, check
 its types, and run its tests. The command refreshes a copied local simulator
 package and is included in `npm run check` and CI. The fixture uses provisional
 installed source subpaths for Node inventory tests. Jest tests use public preset
-and runtime entries today; milestone 8 simplifies their application bootstrap.
+and runtime entries, shared native registration, and a small renderLogin helper.

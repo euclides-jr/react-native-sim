@@ -42,3 +42,10 @@ test("inventory C06: application PNG assets are not handled by the navigation ic
     /ERR_UNKNOWN_FILE_EXTENSION/,
   );
 });
+
+test("inventory C03: full application import rejects the unsupported FlatList export", async () => {
+  await assert.rejects(
+    run('import "./app/app.tsx"'),
+    /does not provide an export named 'FlatList'/,
+  );
+});

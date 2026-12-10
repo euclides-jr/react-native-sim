@@ -13,6 +13,7 @@ test project using a CommonJS Jest configuration:
 ```js
 module.exports = {
   preset: "react-native-sim-prototype/jest",
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
 };
 ```
 
@@ -23,23 +24,87 @@ configuration and does not inherit application Babel plugins. Flow, arbitrary
 dependency transforms, and Metro-equivalent loading are not supported by this
 initial profile.
 
-Use the public Jest runtime entry for tracked mounts:
+For application-native specs, declare factories once in jest.setup.ts before test
+files import the application. No factories are supplied automatically:
+
+```ts
+import { configure } from "react-native-sim-prototype/jest/runtime";
+
+configure({
+  nativeModules: {
+    SessionStorage: () => {
+      const values = new Map<string, string>();
+      return {
+        async setItem(key: string, value: string) {
+          values.set(key, value);
+        },
+      };
+    },
+  },
+});
+```
+
+If the application needs no shared adapters or wrapper, the setup file is optional.
+Jest appends application setupFilesAfterEnv to the preset's cleanup hook; the
+consumer tests verify both execute. Use the public render entry for tracked mounts:
 
 ```tsx
 import React from "react";
 import { Text } from "react-native";
-import { mount } from "react-native-sim-prototype/jest/runtime";
+import { render } from "react-native-sim-prototype/jest/runtime";
 
 test("renders application content", async () => {
-  const app = await mount(<Text>Welcome</Text>);
-  expect(app.visible("Welcome").type).toBe("Text");
+  const app = await render(<Text>Welcome</Text>);
+  expect(app.visible("Welcome")).toBeDefined();
 });
 ```
 
-`createSimulator()` is available from the same entry for explicit native module
-factories and import-time specs. The current native-spec pattern still requires
-an import inside simulator.run(); milestone 8 moves this orchestration into shared
-application setup. Runtime APIs own act; tests await actions and clock controls.
+`render(element, { wrapper?, nativeModules?, engine? })` accepts a provider wrapper
+and per-render adapter overrides. `configure({ wrapper?, nativeModules? })` replaces
+the shared defaults and must run before creating simulations. Each render merges
+its native factories over the defaults and owns fresh instances. A render-specific
+wrapper replaces the default wrapper; it does not add a second render. mount is
+an alias for render. createSimulator remains available for advanced lifetime tests.
+Runtime APIs own act; tests await actions and clock controls.
+
+Configured module names permit static TurboModuleRegistry/NativeModules lookup
+before a mount. Only handles are returned: factories stay lazy, and reading any
+method or constant still requires an active simulation. Missing required names
+fail; optional get returns null. A live or closed scope never falls back to
+bootstrap declarations. Packages that call native methods or capture constants
+during evaluation still need deferred imports inside createSimulator().run(); put
+that exceptional setup in a shared app helper. Configuration does not re-evaluate
+cached JavaScript constants or provide a native runtime.
+
+The [navigation example](../fixtures/consumer/jest/navigation.test.tsx) needs only
+the preset and a small renderNavigation() helper. It exercises real React Navigation
+without any engine inspection or native module registration:
+
+```tsx
+test("previews a profile", async () => {
+  const app = await renderNavigation();
+  await app.type("Name", "Ada");
+  await app.press("Preview profile");
+  expect(app.visible("Profile for Ada")).toBeDefined();
+  await app.press("Back to profile form");
+  expect(app.visible("Edit profile")).toBeDefined();
+});
+```
+
+The app owns its navigation and safe-area providers. The helper is just
+`return render(<NavigationApp />)`, with normal static imports. Automatic cleanup
+comes from the preset. The full catalog/sign-in app retains its separately tracked
+compatibility blockers.
+
+The [shared consumer helper](../fixtures/consumer/jest/render-app.tsx) statically
+imports LoginApp and builds its ordinary services/providers. Its
+[application tests](../fixtures/consumer/jest/login.test.tsx) call renderLogin(),
+await actions, and use Jest expect without manual scope, imports, or cleanup.
+Simulator engine, native-view selection, failure-lifecycle, and service-mock
+contracts live in the repository
+[test/jest suite](../test/jest/navigation.test.tsx), run with `npm run test:jest`.
+They are simulator-maintainer tests, not part of consumer setup. The consumer
+fixture contains application tests and separate installation/loading probes.
 
 The preset closes tracked simulators after each test, including failed tests and
 failed mounts. Explicit close and cleanup are also available. Core source-path
@@ -50,15 +115,34 @@ cleanup does not reset application-owned module singletons or cancel host I/O.
 
 Keep ordinary tests in their existing project and apply the simulator preset only
 to integration tests. See [the consumer configuration](../fixtures/consumer/jest.config.cjs)
-for two projects run by one Jest command. Its ordinary project demonstrates that
-normal Jest fake timers continue to work outside the simulator environment.
+for three projects run by one Jest command. The ordinary Node project and a real
+react-native 0.80.2 Jest preset project retain their own setup and fake timers.
 
 The preset is a headless integration configuration, not a replacement for every
 React Native Jest preset. Do not merge competing resolvers or transformers
-implicitly. App-specific setup-file composition and a smaller application render
-helper are milestone 8 work. jest.fn, jest.mock, and standard Jest expectations
-work in the supported profile. Real navigation remains loaded against bounded
-adapters rather than being mocked.
+implicitly. Keep the existing RN configuration as a project, and add an integration
+project with the simulator preset and shared setup. For example, a previous
+`module.exports = existingRNConfig` becomes:
+
+```js
+module.exports = {
+  projects: [
+    { ...existingRNConfig, testMatch: ["<rootDir>/unit/**/*.test.tsx"] },
+    {
+      preset: "react-native-sim-prototype/jest",
+      setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+      testMatch: ["<rootDir>/integration/**/*.test.tsx"],
+    },
+  ],
+};
+```
+
+Preserve the RN project's existing transforms and setup files; only adjust test
+selection to avoid running a test in both environments. Do not copy its blanket
+native mocks into the simulator project. The consumer's RN preset tests execute
+separately as coexistence evidence, not as simulator-native behavior. jest.fn,
+jest.mock, and standard Jest expectations work in the supported profile. Real
+navigation remains loaded against bounded adapters rather than being mocked.
 
 ## Timers and module isolation
 
@@ -97,9 +181,11 @@ check types, and run the Node inventory plus Jest projects. To rerun Jest after
 installation, use `npm test --prefix fixtures/consumer`. The consumer defaults to Jest; its
 Node inventory remains available through `npm run test:node --prefix fixtures/consumer`.
 
-The suite checks static TSX loading, synthetic actions, native-stack host selection,
-service mocking, delayed API/store/native-module completion, cleanup after an
-intentional failing test, and both timer rejection paths. C03/C04/C05 remain
+The internal Jest suite checks static TSX loading, synthetic actions, native-stack
+host selection, service mocking, delayed API/store/native-module completion, cleanup
+after an intentional failing test, and timer rejection paths. `npm run check` runs
+it alongside the installed consumer. Consumer tests need no engine instrumentation
+or manual simulation scopes. C03/C04/C05 remain
 unsupported application features; passing Jest tests do not resolve lists, richer
 queries, or ambiguous button labels. General package-root exports, platform-file
 selection, and application assets remain in the compatibility inventory.

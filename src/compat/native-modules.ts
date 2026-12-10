@@ -1,4 +1,5 @@
-import { requireSimulation } from "../context.ts";
+import { requireSimulation, simulationContext } from "../context.ts";
+import { hasDeclaredNativeModule } from "../native-module-imports.ts";
 
 const handles = new Map<string, object>();
 
@@ -49,7 +50,7 @@ export const NativeModules = new Proxy(Object.create(null), {
   get(_target, key) {
     if (key === Symbol.toStringTag) return "NativeModules";
     if (typeof key !== "string") return undefined;
-    requireSimulation().modules.get(key);
+    if (!get(key)) throw new Error(`Unsupported native module: ${key}`);
 
     return moduleHandle(key);
   },
@@ -61,6 +62,13 @@ export const NativeModules = new Proxy(Object.create(null), {
 });
 
 function get<T extends object>(name: string): T | null {
+  if (!simulationContext.getStore()) {
+    const declared = hasDeclaredNativeModule(name);
+
+    if (declared !== undefined)
+      return declared ? (moduleHandle(name) as T) : null;
+  }
+
   const scope = requireSimulation();
 
   if (!scope.modules.has(name)) return null;

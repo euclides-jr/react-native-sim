@@ -26,19 +26,30 @@ Tests temporarily import `react-native-sim-prototype/src/runtime.tsx` and preloa
 `react-native-sim-prototype/src/register.mjs`. These installed source subpaths are
 an interim Node inventory setup. The Jest project uses the public preset and
 runtime entries documented in [the Jest contract](../../docs/jest.md).
-Milestone 8 simplifies shared bootstrap, render helpers, and cleanup.
+The navigation example uses only the simulator preset and renderNavigation();
+it needs no app-specific setup. Login tests use jest.setup.ts for shared native
+declarations and jest/render-app.tsx for static app imports and provider setup. They render, await actions, and assert with Jest; cleanup is automatic.
 Milestone 9 completes the broader public package and application-loading contract.
-The current setup helper is diagnostic infrastructure, not the intended consumer
-experience; ordinary integration tests should use familiar Jest patterns.
 
 After installation, run `npm test --prefix fixtures/consumer` from the
-repository root to run the simulator and ordinary Jest projects. The ordinary
-project retains standard fake timers; the simulator rejects Jest fake timers and
-uses explicit app-clock advancement. Infrastructure-heavy native-spec setup and
-host recording are still present in dedicated contract tests until milestone 8.
+repository root to run the simulator, ordinary Node, and RN preset Jest projects.
+The ordinary and RN projects retain standard fake timers and their own setup; the
+simulator rejects Jest fake timers and uses explicit app-clock advancement.
+Simulator diagnostics, recording engines, and manual simulation-lifetime tests
+live in the repository
+[test/jest suite](../../test/jest/navigation.test.tsx), outside this consumer.
+The consumer test/ directory only checks installation and loading; ordinary Jest
+application tests live in jest/navigation.test.tsx and jest/login.test.tsx, each
+using a small shared render helper.
 
 ## Application entries and evidence
 
+- `app/navigation.tsx` is a small working profile form/preview flow using real
+  React Navigation. `jest/navigation.test.tsx` calls the small
+  `jest/render-navigation.tsx` helper, types a name, navigates forward/back, and
+  asserts visible content and retained form state. It needs no services, native
+  registrations, recording engine, manual scopes, or explicit cleanup. Headers,
+  transitions, and gestures are disabled under the supported headless contract.
 - `app/app.tsx` is the full entry: providers, a session store, authentication,
   official native stack, FlatList catalog, and route-parameter detail screen.
   Its import currently fails on unsupported FlatList; the test preserves this
@@ -62,7 +73,8 @@ persistence. The transport is controlled JS, not HTTP interception. Closing a
 simulation discards its pending virtual transport timer; it does not prove network
 abort or whole-process resource cleanup.
 
-Blocker tests assert current failures and are named with inventory IDs. When
+Loading probes assert current failures and are named with inventory IDs. Query
+and interaction blocker regressions belong to the simulator test suite. When
 support is implemented, replace the relevant failure assertion with positive
 behavioral evidence and update [the inventory](../../docs/consumer-compatibility.md).
 Do not treat their green result as a working full application flow.

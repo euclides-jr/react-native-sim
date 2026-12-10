@@ -1,100 +1,25 @@
-import React from "react";
-import { expect, jest, test } from "@jest/globals";
-import { createSimulator } from "react-native-sim-prototype/jest/runtime";
-import { MemoryEngine } from "react-native-sim-prototype/src/engine.ts";
-import type { View } from "react-native-sim-prototype/src/engine.ts";
+import { expect, test } from "@jest/globals";
+import { renderNavigation } from "./render-navigation.tsx";
 
-jest.mock("../app/api-host.ts", () => ({
-  apiHost: "https://mock.example/session",
-}));
+test("previews a profile and retains the form when navigating back", async () => {
+  const app = await renderNavigation();
 
-async function setup(ok = true) {
-  const saved = new Map<string, string>();
-  const hosts = new Set<string>();
-  const persist = jest.fn(async (key: string, value: string) => {
-    saved.set(key, value);
-  });
+  await app.type("Name", "Ada");
+  await app.press("Preview profile");
+  expect(app.visible("Profile for Ada")).toBeDefined();
 
-  class RecordingEngine extends MemoryEngine {
-    commit(root: View) {
-      function record(node: View) {
-        hosts.add(node.type);
-        node.children.forEach(record);
-      }
-
-      record(root);
-      super.commit(root);
-    }
-  }
-
-  const simulator = createSimulator({
-    engine: new RecordingEngine(),
-    nativeModules: { SessionStorage: () => ({ setItem: persist }) },
-  });
-  const { LoginApp } = await simulator.run(() => import("../app/login.tsx"));
-  const { createServices } = await simulator.run(
-    () => import("../app/session.tsx"),
-  );
-  const transport = jest.fn(
-    (_url: string, _options: { method: string; body: string }) =>
-      new Promise<{ ok: boolean; json(): Promise<{ token: string }> }>(
-        (resolve) => {
-          setTimeout(
-            () => resolve({ ok, json: async () => ({ token: "jest-token" }) }),
-            25,
-          );
-        },
-      ),
-  );
-  const services = createServices(transport);
-  const app = await simulator.mount(<LoginApp services={services} />);
-
-  return { simulator, app, services, persist, saved, hosts, transport };
-}
-
-test("runs the actual native-stack JS view and preserves the button-query blocker", async () => {
-  const { app, hosts, transport } = await setup();
-
-  expect(hosts.has("ScreenStack")).toBe(true);
-  expect(hosts.has("Screen")).toBe(true);
-  app.visible("Signed out");
-  await app.type("Email", "reader@example.com");
-  await expect(app.press("Sign in")).rejects.toThrow(/found 2/);
-  expect(transport).not.toHaveBeenCalled();
-  expect(() => app.visible("email-field")).toThrow(/found 0/);
+  await app.press("Back to profile form");
+  expect(app.visible("Edit profile")).toBeDefined();
+  await app.press("Preview profile");
+  expect(app.visible("Profile for Ada")).toBeDefined();
 });
 
-test("Jest service mocks coexist with real navigation and scoped native storage", async () => {
-  const { simulator, app, services, persist, transport } = await setup();
-  const completion = simulator.run(async () => {
-    await services.store.save(await services.api.login("reader@example.com"));
-  });
+test("previous screen content is absent after navigation", async () => {
+  const app = await renderNavigation();
 
-  await app.advanceTime(24);
-  app.visible("No session");
-  expect(persist).not.toHaveBeenCalled();
-  await app.advanceTime(1);
-  await completion;
-  expect(transport).toHaveBeenCalledWith("https://mock.example/session", {
-    method: "POST",
-    body: JSON.stringify({ email: "reader@example.com" }),
-  });
-  expect(persist).toHaveBeenCalledTimes(1);
-  expect(JSON.parse(persist.mock.calls[0][1])).toEqual({
-    email: "reader@example.com",
-    token: "jest-token",
-  });
-  app.visible("Welcome reader@example.com");
-});
-
-test("a failed service leaves a fresh store empty", async () => {
-  const { simulator, app, services, persist } = await setup(false);
-  const rejected = expect(
-    simulator.run(() => services.api.login("reader@example.com")),
-  ).rejects.toThrow("Sign in failed");
-
-  await app.advanceTime(25);
-  await rejected;
-  app.visible("No session");
-  expect(persist).not.toHaveBeenCalled();
+  await app.type("Name", "Grace");
+  await app.press("Preview profile");
+  expect(() => app.visible("Edit profile")).toThrow();
+  await app.press("Back to profile form");
+  expect(() => app.visible("Profile for Grace")).toThrow();
 });

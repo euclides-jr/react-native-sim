@@ -93,6 +93,15 @@ callbacks outside simulation context keep ordinary Node timing.
 
 ## Native module registration
 
+The Jest runtime additionally supports configure({ nativeModules }) in a shared
+setup file and render(element, { wrapper?, nativeModules? }). After explicit
+configuration, static spec lookup outside a simulation returns handles for
+declared names without instantiating factories. Member access still requires an
+active simulation; required undeclared names fail and optional get returns null.
+Each rendered app receives fresh factory instances, and its own registry takes
+precedence over declarations. This does not support import-time method calls or
+captured constants. The Node path below retains its explicit run() contract.
+
 `mount(element, { engine?, nativeModules? })` creates a fresh simulation.
 `mount(element, engine)` remains available for existing engine consumers. Module
 registrations are named synchronous factories returning objects with own methods
@@ -211,6 +220,10 @@ Expected-failure inventory tests do not establish support for those features.
   invalid input, missing providers, and rendered safe-area spacing props.
 - `test/native-modules.test.tsx` checks lazy/cached lookups, required and optional
   misses, factory errors, isolated state, import-time specs, and async completion.
+- Simulator Jest bootstrap contracts check lazy static handles, wrappers, per-render
+  adapter overrides, fresh state, and failed-provider cleanup. Ordinary login
+  tests use shared setup and static application imports; the existing RN Jest
+  preset is exercised in a separate project to verify coexistence.
 - `test/scheduler.test.tsx` checks deadline/microtask order, state effects, frames,
   cancellation, bounded recurrence, async errors, host timing, and mount isolation.
 - `test/screens.test.tsx` checks visibility/state retention and explicit rejection
