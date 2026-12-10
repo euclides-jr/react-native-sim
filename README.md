@@ -38,6 +38,10 @@ autofixable with `npm run lint:fix`; Prettier preserves their blank lines.
 
 ## Architecture
 
+Contributor and agent workflows are in [AGENTS.md](AGENTS.md). The
+[guidance research](docs/agent-guidance.md) records the Callstack and Software
+Mansion sources behind the project's compatibility and runtime-testing skills.
+
 - `src/engine.ts`: serializable tree, visibility-aware queries, replaceable Engine contract.
 - `src/runtime.tsx`: React adapter over the renderer's host tree, synthetic press and text change, host snapshots after interactions; nested text labels and read-only input enforcement.
 - `src/register.mjs`: Node module-resolution hooks for the simulation adapters and React Navigation's native container hooks; registered before application imports.
