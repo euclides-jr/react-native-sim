@@ -58,7 +58,7 @@ The three native adapter package mappings retain priority over aliases.
 ## Resolution precedence
 
 For extensionless local files inside the application root, excluding node_modules,
-try .ios, then .native, then the generic file. At each level, try .tsx, .ts, .jsx,
+try the selected .ios or .android suffix, then .native, then the generic file. At each level, try .tsx, .ts, .jsx,
 .js, .mjs, and .cjs in that order. Try matching files before directory index files.
 Explicit extensions remain exact; importing platform.ts selects that file rather
 than platform.ios.ts. Tests include conflicting iOS/native/generic candidates.
@@ -70,8 +70,8 @@ selected for legacy packages without exports after their ordinary entry resolves
 Object entry maps and unresolvable ordinary entries are unsupported. This is a
 bounded resolver, not complete Metro package-resolution parity.
 
-The current platform is the existing fixed iOS profile. Android profiles and
-dynamic platform changes remain milestone 11 work. Node's tsx loader handles
+The default profile is iOS. Set `REACT_NATIVE_SIM_PLATFORM=android` before
+starting Node or Jest to select Android for that run. Node's tsx loader handles
 application TS/TSX; Jest uses the existing explicit Babel 7 configuration and
 dependency transform allowlist. Flow, arbitrary Babel plugins, and automatic
 transformation of every native dependency remain unsupported.
@@ -102,5 +102,6 @@ The installation check compares React resolution from the app and installed API;
 the loading checks cover public exports, platform precedence, aliases, conditional
 exports, legacy native entries, assets, and unsupported paths. C01, C02, and C06
 are positive loading regressions. C04 and C05 have separate positive query
-regressions. The full catalog still requires list support (C03).
+regressions. The packed consumer verifies the public FlatList export on both
+profiles and exercises catalog navigation in Jest (C03).
 See the [consumer compatibility inventory](consumer-compatibility.md).

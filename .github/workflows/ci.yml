@@ -49,6 +49,12 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Run Android profile contracts
+        if: matrix.node == 26
+        env:
+          REACT_NATIVE_SIM_PLATFORM: android
+        run: npm test
+
       - name: Run simulator Jest contracts
         run: npm run test:jest
 

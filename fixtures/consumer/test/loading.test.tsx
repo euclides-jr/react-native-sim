@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 const exec = promisify(execFile);
 
-function run(source: string) {
+function run(source: string, platform = "ios") {
   return exec(
     process.execPath,
     [
@@ -17,7 +17,11 @@ function run(source: string) {
       "-e",
       source,
     ],
-    { cwd: new URL("../", import.meta.url), timeout: 10_000 },
+    {
+      cwd: new URL("../", import.meta.url),
+      timeout: 10_000,
+      env: { ...process.env, REACT_NATIVE_SIM_PLATFORM: platform },
+    },
   );
 }
 
@@ -43,11 +47,24 @@ test("C06: configured assets produce descriptors in ESM and CommonJS", async () 
   assert.equal(stdout.trim(), "true true");
 });
 
-test("inventory C03: full application import rejects the unsupported FlatList export", async () => {
-  await assert.rejects(
-    run('import "./app/app.tsx"'),
-    /does not provide an export named 'FlatList'/,
-  );
+test("C03: public FlatList export and platform resolution work on both profiles", async () => {
+  for (const platform of ["ios", "android"]) {
+    const { stdout } = await run(
+      `
+      import { Dimensions, FlatList, Platform } from "react-native";
+      import { platform } from "./probes/platform";
+      console.log(Platform.OS, platform, Dimensions.get("window").width, typeof FlatList);
+    `,
+      platform,
+    );
+
+    assert.equal(
+      stdout.trim(),
+      platform === "ios"
+        ? "ios ios 390 function"
+        : "android android 412 function",
+    );
+  }
 });
 
 test("platform fallbacks, explicit extensions, aliases, and package entries are consistent", async () => {

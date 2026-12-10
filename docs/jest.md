@@ -187,5 +187,6 @@ host selection, service mocking, delayed API/store/native-module completion, cle
 after an intentional failing test, and timer rejection paths. `npm run check` runs
 it alongside the installed consumer. Consumer tests need no engine instrumentation
 or manual simulation scopes. Role/name and test ID queries exercise sign-in against the original markup.
-The full application entry still requires list support (C03). Public package-root exports, iOS platform-file selection, and configured
-application assets now have passing consumer regressions.
+The full consumer also exercises form submission, catalog rendering, and
+list/detail navigation. See the [loading contract](loading.md) for platform
+selection and asset resolution.

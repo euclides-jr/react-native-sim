@@ -17,13 +17,20 @@ import {
 import { View as AdapterView } from "../src/compat/react-native.tsx";
 import { mount } from "../src/runtime.tsx";
 
+const expectedOS = process.env.REACT_NATIVE_SIM_PLATFORM ?? "ios";
+
 test("react-native package imports resolve to the simulator hosts", async () => {
   assert.equal(View, AdapterView);
-  assert.equal(Platform.OS, "ios");
-  assert.equal(Platform.select({ ios: "native", default: "other" }), "native");
+  assert.equal(Platform.OS, expectedOS);
+  assert.equal(Platform.Version, expectedOS === "android" ? 35 : 18);
+  assert.equal(Platform.select({ ios: "ios", android: "android" }), expectedOS);
+  assert.equal(
+    Platform.select({ native: "native", default: "other" }),
+    "native",
+  );
   assert.deepEqual(Dimensions.get("window"), {
-    width: 390,
-    height: 844,
+    width: expectedOS === "android" ? 412 : 390,
+    height: expectedOS === "android" ? 915 : 844,
     scale: 1,
     fontScale: 1,
   });
@@ -94,7 +101,7 @@ test("the resolver supports CommonJS and rejects deep and unsupported named impo
     { cwd },
   );
 
-  assert.equal(result.stdout.trim(), "ios");
+  assert.equal(result.stdout.trim(), expectedOS);
   await assert.rejects(
     run(
       process.execPath,
