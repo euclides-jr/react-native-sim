@@ -53,7 +53,7 @@ maintenance releases. No package-source workaround is applied.
 | Animated            | Host wrappers, scalar values, `useAnimatedValue`, and a derived header-height scalar for navigation context. `timing`, `spring`, and invocation of bound native animated events throw.                                                        |
 | Native modules      | Explicit factories create lazy per-simulation JS instances. `NativeModules` and TurboModuleRegistry share them. Required misses, missing members, invalid/circular factories, and mutation fail; optional TurboModule `get()` returns `null`. |
 | Virtual scheduling  | App-context global timeouts, intervals, immediates, and frame callbacks wait for explicit advancement; stable deadline/FIFO order, cancellation, bounded draining, and close cleanup.                                                         |
-| URL listeners       | Registration/removal only; URL reads, opens, and event delivery remain unsupported.                                                                                                                                                           |
+| URL listeners       | Per-mount initial URLs and runtime URL delivery with removable subscriptions.                                                                                                                                                                 |
 
 ## Queries and async observation
 
@@ -106,6 +106,19 @@ boundary. Virtual waits do not sleep for host I/O and have a total limit of
 errors and unhandled application action rejections propagate.
 Use assertions or queries inside the callback so that a failed observation
 throws and can be retried.
+
+## URL delivery
+
+Pass `initialURL` to `mount`, `createSimulator`, or Jest `render` before mounting
+an app that reads `Linking.getInitialURL()`. The async read returns that URL or
+`null`. Await `app.deliverURL(url)` to dispatch a runtime URL event with a
+`{ url }` payload. Absolute URLs may use custom schemes. Subscriptions belong
+to the mount that registers them, run in registration order, and can be removed
+idempotently. Subscription changes take effect on the next delivery. Closing
+the mount clears all listeners. Delivery owns the React
+act boundary. Synchronous listener errors reject delivery, and rejected listener
+promises are observed through the runtime's async error handling. The adapter
+supports inbound URLs. Native `openURL` throws.
 
 ## Bounded lists and input interactions
 

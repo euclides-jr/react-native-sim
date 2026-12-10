@@ -163,23 +163,4 @@ export const Easing = {
     value < 0.5 ? easing(value * 2) / 2 : 1 - easing((1 - value) * 2) / 2,
 };
 
-function unsupportedLinking(): never {
-  throw new Error("Native linking is not supported by react-native-sim");
-}
-
-const urlListeners = new Set<(event: { url: string }) => void>();
-
-export const Linking = {
-  getInitialURL: unsupportedLinking,
-  addEventListener(event: string, handler: (event: { url: string }) => void) {
-    if (event !== "url") throw new Error(`Unsupported linking event: ${event}`);
-    urlListeners.add(handler);
-
-    return {
-      remove: () => {
-        urlListeners.delete(handler);
-      },
-    };
-  },
-  openURL: unsupportedLinking,
-};
+export { Linking } from "./linking.ts";

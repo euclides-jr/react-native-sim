@@ -4,6 +4,7 @@ import type { TurboModule } from "react-native";
 import { apiHost } from "./api-host.ts";
 
 interface SessionStorage extends TurboModule {
+  getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
 }
 
@@ -14,22 +15,26 @@ export type Session = { email: string; token: string };
 
 export type Transport = (
   url: string,
-  options: { method: string; body: string },
+  options: { method: string; body: string; signal?: AbortSignal },
 ) => Promise<Pick<Response, "ok" | "json">>;
 
 export function createApi(transport: Transport = fetch) {
   return {
-    async login(email: string): Promise<Session> {
+    async login(email: string, signal?: AbortSignal): Promise<Session> {
+      signal?.throwIfAborted();
       const response = await transport(apiHost, {
         method: "POST",
         body: JSON.stringify({ email }),
+        ...(signal ? { signal } : {}),
       });
 
+      signal?.throwIfAborted();
       if (!response.ok) throw new Error("Sign in failed");
 
       const result = await response.json();
 
-      if (typeof result.token !== "string") throw new Error("Invalid session");
+      signal?.throwIfAborted();
+      if (typeof result?.token !== "string") throw new Error("Invalid session");
 
       return { email, token: result.token };
     },
@@ -40,6 +45,11 @@ export function createSessionStore() {
   let session: Session | null = null;
   const listeners = new Set<() => void>();
 
+  function publish(next: Session) {
+    session = next;
+    listeners.forEach((listener) => listener());
+  }
+
   return {
     getSnapshot: () => session,
     subscribe(listener: () => void) {
@@ -47,10 +57,26 @@ export function createSessionStore() {
 
       return () => listeners.delete(listener);
     },
-    async save(next: Session) {
+    async restore(signal: AbortSignal) {
+      signal.throwIfAborted();
+      const saved = await storage.getItem("session");
+
+      signal.throwIfAborted();
+      if (saved === null) return;
+      const parsed = JSON.parse(saved);
+
+      if (
+        typeof parsed?.email !== "string" ||
+        typeof parsed?.token !== "string"
+      )
+        throw new Error("Invalid saved session");
+      publish({ email: parsed.email, token: parsed.token });
+    },
+    async save(next: Session, signal?: AbortSignal) {
+      signal?.throwIfAborted();
       await storage.setItem("session", JSON.stringify(next));
-      session = next;
-      listeners.forEach((listener) => listener());
+      signal?.throwIfAborted();
+      publish(next);
     },
   };
 }

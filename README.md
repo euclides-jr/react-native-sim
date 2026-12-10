@@ -143,8 +143,7 @@ compatibility contracts define the supported runtime behavior.
 ## Next milestone
 
 The [application integration testing implementation plan](docs/implementation-plan.md)
-defines milestones 6–14 and their completion gates. Services and native events
-are next, followed by isolation and snapshot optimization.
+defines milestones 6–14 and their completion gates. Isolation and compatibility are next, followed by snapshot optimization.
 
 1. **Done:** Run the tests and strict type checking in GitHub Actions CI, along with lint and formatting checks, on Node 22, 24, and 26.
 2. **Done:** Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack. Verified by package-import contracts and the official native-stack flow with React Navigation hooks.
@@ -157,7 +156,8 @@ are next, followed by isolation and snapshot optimization.
 9. **Implemented:** Add public Node/engine/bootstrap/type exports, shared iOS file selection, package entries, configured aliases/assets, and packed-archive consumer validation. See [the loading contract](docs/loading.md).
 10. **Implemented:** Add role/name and test ID queries, assertions, bounded async observation, and diagnostics. See [the query contract](docs/compatibility.md#queries-and-async-observation).
 11. **Implemented:** Add bounded FlatList rendering, TextInput interactions, and process-selected iOS/Android fixtures. The packaged consumer runs the form and list/detail flow.
-12. **Next:** Extend services and native events to support complete application flows.
+12. **Implemented:** Restore sessions, retry or cancel requests, and exercise inbound links through the packaged consumer.
+13. **Next:** Expand isolation and compatibility evidence.
 
 Run `npm run test:consumer` to pack the library and install its archive in a
 temporary consumer outside the checkout, then check types and run its tests.

@@ -70,6 +70,25 @@ route-parameter detail rendering, and back navigation.
 | Error path                   | A failed response leaves a fresh session/store empty and shows the failure in the login UI.                                                                                                | Covered with a controlled failing response.                                                                                    |
 | Teardown                     | Consumer Jest hooks close mounts automatically. Internal lifecycle contracts verify closed actions reject and pending virtual work is discarded.                                           | Not a general open-handle audit or HTTP abort guarantee.                                                                       |
 
+## Session restoration, requests, and linking
+
+The packaged Jest tests restore a session from the application's named
+`SessionStorage` spec, reject malformed stored data, and retry a failed HTTP
+response through the real application client. A successful response is written
+once and unlocks the catalog. A saved session also opens an initial detail URL
+and accepts runtime URLs through real React Navigation.
+
+The default client passes the request signal to Fetch. The tests inject an
+in-process transport and use Fetch `Response` objects to exercise status and
+body parsing without contacting an HTTP service. Fixture timer responses use
+virtual time. Native storage and transport promises use normal microtasks.
+Cancelling or closing the app aborts a pending request and guards against
+late responses, even when the injected transport ignores the signal. Once a
+response enters storage persistence, the UI finishes that operation rather
+than offering request cancellation. An already-started storage write may
+complete on close, but it does not publish to the closed app. The in-memory
+factory does not model device storage.
+
 ## Deferred and excluded work
 
 The following are planned requirements, not additional observed pilot failures:
@@ -79,9 +98,8 @@ The following are planned requirements, not additional observed pilot failures:
 - Milestone 8 is implemented with shared native declarations, static app imports,
   configure/render, wrappers, per-render overrides, and verified automatic cleanup.
   A separate RN 0.80.2 preset project verifies existing setup/timer coexistence.
-- Milestone 12: restored sessions, request retry/cancellation, native events,
-  linking, and third-party storage/connectivity package integration. The first
-  inventory does not imply these packages have been tested.
+- AppState, connectivity, keyboard events, and third-party storage packages
+  remain outside the pilot's supported surface.
 - Milestone 13: independent-app coverage, repeated worker/process isolation, and
   expanded dependency combinations. Ordinary application stores still require
   fresh instances; the ESM module cache is not reset by simulation context.

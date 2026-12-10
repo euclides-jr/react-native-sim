@@ -498,6 +498,16 @@ async function mountInScope(
     findBy: (query: Query, options?: WaitOptions) =>
       waitFor(() => getBy(query), options),
     visible,
+    async deliverURL(url: string) {
+      await update(async () => {
+        try {
+          scope.links.dispatch(url, (result) => scope.observe(result));
+        } catch (error) {
+          // Report after React commits updates from earlier listeners.
+          scope.observe(Promise.reject(error));
+        }
+      });
+    },
     async back(): Promise<boolean> {
       let handled = false;
 

@@ -1,4 +1,5 @@
 import { simulationContext } from "./context.ts";
+import { LinkScope } from "./compat/linking.ts";
 import { BackScope } from "./compat/back-handler.ts";
 import { Scheduler } from "./scheduler.ts";
 import {
@@ -9,6 +10,7 @@ import type { Engine } from "./engine.ts";
 
 export type SimulationOptions = {
   engine?: Engine;
+  initialURL?: string | null;
   nativeModules?: Record<string, NativeModuleFactory>;
 };
 
@@ -16,10 +18,12 @@ export class SimulationScope {
   readonly back = new BackScope();
   readonly scheduler = new Scheduler();
   readonly modules: NativeModuleRegistry;
+  readonly links: LinkScope;
   private closed = false;
   private errors: unknown[] = [];
 
   constructor(options: SimulationOptions = {}) {
+    this.links = new LinkScope(options.initialURL);
     this.modules = new NativeModuleRegistry(options.nativeModules);
   }
 
@@ -49,6 +53,7 @@ export class SimulationScope {
     this.closed = true;
     this.scheduler.clear();
     this.back.clear();
+    this.links.clear();
     this.modules.clear();
     this.errors = [];
   }

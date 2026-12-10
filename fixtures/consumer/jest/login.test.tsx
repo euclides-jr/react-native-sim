@@ -49,3 +49,24 @@ test.each([true, false])(
     });
   },
 );
+
+test.each(["Signing in", "Saving session"])(
+  "can retry after an error message of %s",
+  async (message) => {
+    const transport = jest
+      .fn<Transport>()
+      .mockRejectedValueOnce(new Error(message))
+      .mockResolvedValueOnce(Response.json({ token: "retry-token" }));
+    const app = await renderLogin({ transport });
+    const signIn = { role: "button", name: "Sign in" };
+
+    await app.type({ testID: "email-field" }, "reader@example.com");
+    await app.press(signIn);
+    app.expectPresent({ text: message });
+    app.expectAbsent({ role: "button", name: "Cancel sign in" });
+    app.expectEnabled(signIn);
+    await app.press(signIn);
+    await app.findBy({ text: "Signed in" });
+    expect(transport).toHaveBeenCalledTimes(2);
+  },
+);

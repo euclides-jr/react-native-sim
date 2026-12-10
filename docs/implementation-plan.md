@@ -376,6 +376,6 @@ support a stable budget.
 
 ## Next implementation slice
 
-Milestone 11 resolves C03 with bounded FlatList support and verifies the full
-consumer form, catalog, and detail flow. Start milestone 12 with the consumer
-service and native-event requirements.
+Milestone 12 adds session restoration, request retry/cancellation, and scoped
+inbound URL delivery to the consumer flow. Next, expand worker/process isolation
+and compatibility evidence in milestone 13.
