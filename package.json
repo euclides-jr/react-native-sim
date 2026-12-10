@@ -6,6 +6,7 @@
     "node": "^22.24.0 || >=24.24.0"
   },
   "scripts": {
+    "benchmark": "node --import tsx --import ./src/register.mjs bench/benchmark.tsx",
     "test": "node --import tsx --import ./src/register.mjs --test test/*.test.ts test/*.test.tsx",
     "test:engine": "node --experimental-strip-types --test test/engine*.test.ts",
     "typecheck": "tsc --noEmit",

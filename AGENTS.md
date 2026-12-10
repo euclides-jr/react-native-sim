@@ -18,6 +18,8 @@ than this runtime supports.
   type checked and linted alongside the implementation.
 - `test/compatibility.test.tsx`: package-import and unsupported-operation contracts.
 - `test/flow.test.tsx`: official React Navigation integration.
+- `bench/`: standalone synthetic benchmarks and local result artifacts;
+  `docs/performance-baseline.md` records methodology and backend tradeoffs.
 
 ## Working rules
 

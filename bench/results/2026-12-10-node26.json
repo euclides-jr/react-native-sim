@@ -1,0 +1,352 @@
+{
+  "measuredAt": "2026-12-10T07:22:18.552Z",
+  "runtimeRevision": "c0a2d1ef227939fdae18397b8542f8ab557b666e",
+  "runtimeDirty": false,
+  "node": "v26.0.0",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "osRelease": "27.0.0",
+  "cpu": "Apple M4 Pro",
+  "logicalCpus": 12,
+  "memoryGiB": 24,
+  "samples": 50,
+  "warmup": 10,
+  "suite": "all",
+  "checksum": 1333800,
+  "methodology": "Serial warmed individual operations; real performance.now; no forced GC; engine tree includes synthetic root; runtime node counts exclude synthetic root. Runtime phase timings instrument engine calls only; the remainder combines snapshot traversal, React/act, and harness overhead. No native backend or incremental mutation API is measured.",
+  "results": [
+    {
+      "scenario": "engine/commit",
+      "nodes": 100,
+      "samples": 50,
+      "meanMs": 0.04513163999999847,
+      "p50Ms": 0.044229500000000144,
+      "p95Ms": 0.05436889999998441,
+      "minMs": 0.04258400000000506,
+      "maxMs": 0.06112499999997567
+    },
+    {
+      "scenario": "engine/find-leaf",
+      "nodes": 100,
+      "samples": 50,
+      "meanMs": 0.004678219999999555,
+      "p50Ms": 0.0036044999999944594,
+      "p95Ms": 0.008241149999993518,
+      "minMs": 0.003457999999994854,
+      "maxMs": 0.02229099999999562
+    },
+    {
+      "scenario": "engine/find-root",
+      "nodes": 100,
+      "samples": 50,
+      "meanMs": 0.08662170000000287,
+      "p50Ms": 0.05500050000000556,
+      "p95Ms": 0.21056089999999988,
+      "minMs": 0.04708400000001234,
+      "maxMs": 0.659624999999977
+    },
+    {
+      "scenario": "engine/mutate-one",
+      "nodes": 100,
+      "samples": 50,
+      "meanMs": 0.04174082000000055,
+      "p50Ms": 0.04125000000001933,
+      "p95Ms": 0.04531464999999457,
+      "minMs": 0.04045899999999847,
+      "maxMs": 0.0484170000000006
+    },
+    {
+      "scenario": "engine/ten-separate-commits",
+      "nodes": 100,
+      "samples": 50,
+      "meanMs": 0.45839001999999995,
+      "p50Ms": 0.4550620000000123,
+      "p95Ms": 0.5110668499999818,
+      "minMs": 0.4291249999999991,
+      "maxMs": 0.5371669999999824
+    },
+    {
+      "scenario": "engine/ten-one-commit",
+      "nodes": 100,
+      "samples": 50,
+      "meanMs": 0.04335006000000078,
+      "p50Ms": 0.04189549999999542,
+      "p95Ms": 0.05188139999999774,
+      "minMs": 0.041209000000009155,
+      "maxMs": 0.0640420000000006
+    },
+    {
+      "scenario": "runtime/query",
+      "nodes": 104,
+      "samples": 50,
+      "meanMs": 0.08597585999999695,
+      "p50Ms": 0.07862500000000239,
+      "p95Ms": 0.09623109999999428,
+      "minMs": 0.0740419999999915,
+      "maxMs": 0.33899999999999864,
+      "phases": {
+        "commitMs": 0.05368166000000315,
+        "findMs": 0.0024424000000021805,
+        "commits": 1,
+        "finds": 1,
+        "engineSharePercent": 65.2788585075012
+      }
+    },
+    {
+      "scenario": "runtime/update-one",
+      "nodes": 104,
+      "samples": 50,
+      "meanMs": 0.26295500000000005,
+      "p50Ms": 0.25281249999999034,
+      "p95Ms": 0.3264001499999907,
+      "minMs": 0.22104199999998286,
+      "maxMs": 0.47700000000000387,
+      "phases": {
+        "commitMs": 0.10804077999999834,
+        "findMs": 0.002400800000002619,
+        "commits": 2,
+        "finds": 1,
+        "engineSharePercent": 42.00018254073927
+      }
+    },
+    {
+      "scenario": "runtime/batch-ten-state-updates",
+      "nodes": 104,
+      "samples": 50,
+      "meanMs": 0.26742762000000025,
+      "p50Ms": 0.25708350000000735,
+      "p95Ms": 0.3519456500000046,
+      "minMs": 0.20870899999999892,
+      "maxMs": 0.4177500000000123,
+      "phases": {
+        "commitMs": 0.10981249999999818,
+        "findMs": 0.002668419999998264,
+        "commits": 2,
+        "finds": 1,
+        "engineSharePercent": 42.06032271460829
+      }
+    },
+    {
+      "scenario": "engine/commit",
+      "nodes": 1000,
+      "samples": 50,
+      "meanMs": 0.43259502,
+      "p50Ms": 0.4272709999999904,
+      "p95Ms": 0.49210639999999434,
+      "minMs": 0.40012500000000273,
+      "maxMs": 0.6101669999999899
+    },
+    {
+      "scenario": "engine/find-leaf",
+      "nodes": 1000,
+      "samples": 50,
+      "meanMs": 0.009586639999997714,
+      "p50Ms": 0.009666500000008682,
+      "p95Ms": 0.010881099999994603,
+      "minMs": 0.00858299999998735,
+      "maxMs": 0.012457999999980984
+    },
+    {
+      "scenario": "engine/find-root",
+      "nodes": 1000,
+      "samples": 50,
+      "meanMs": 0.49448257999999895,
+      "p50Ms": 0.49150000000003047,
+      "p95Ms": 0.5156312499999842,
+      "minMs": 0.45266700000001947,
+      "maxMs": 0.6710840000000076
+    },
+    {
+      "scenario": "engine/mutate-one",
+      "nodes": 1000,
+      "samples": 50,
+      "meanMs": 0.42998162000000434,
+      "p50Ms": 0.4234369999999785,
+      "p95Ms": 0.47018140000001546,
+      "minMs": 0.3985410000000229,
+      "maxMs": 0.6139999999999759
+    },
+    {
+      "scenario": "engine/ten-separate-commits",
+      "nodes": 1000,
+      "samples": 50,
+      "meanMs": 4.3362299800000015,
+      "p50Ms": 4.326229499999982,
+      "p95Ms": 4.549991699999998,
+      "minMs": 4.135166999999967,
+      "maxMs": 4.639250000000004
+    },
+    {
+      "scenario": "engine/ten-one-commit",
+      "nodes": 1000,
+      "samples": 50,
+      "meanMs": 0.4269733999999994,
+      "p50Ms": 0.4279375000000414,
+      "p95Ms": 0.4589688999999623,
+      "minMs": 0.39495799999997416,
+      "maxMs": 0.5997499999999718
+    },
+    {
+      "scenario": "runtime/query",
+      "nodes": 1004,
+      "samples": 50,
+      "meanMs": 0.6527600000000052,
+      "p50Ms": 0.6448125000000005,
+      "p95Ms": 0.7254769000000066,
+      "minMs": 0.5883330000000342,
+      "maxMs": 0.8951670000000149,
+      "phases": {
+        "commitMs": 0.49517413999998783,
+        "findMs": 0.009190819999998894,
+        "commits": 1,
+        "finds": 1,
+        "engineSharePercent": 77.26652368404662
+      }
+    },
+    {
+      "scenario": "runtime/update-one",
+      "nodes": 1004,
+      "samples": 50,
+      "meanMs": 1.3608582799999909,
+      "p50Ms": 1.3517499999999814,
+      "p95Ms": 1.4763768999999285,
+      "minMs": 1.25912500000004,
+      "maxMs": 1.7090420000000677,
+      "phases": {
+        "commitMs": 0.9504600400000072,
+        "findMs": 0.008275899999994181,
+        "commits": 2,
+        "finds": 1,
+        "engineSharePercent": 70.45082901652388
+      }
+    },
+    {
+      "scenario": "runtime/batch-ten-state-updates",
+      "nodes": 1004,
+      "samples": 50,
+      "meanMs": 1.401944140000005,
+      "p50Ms": 1.3533335000000193,
+      "p95Ms": 1.7395520499999686,
+      "minMs": 1.2557499999999209,
+      "maxMs": 2.7228750000000446,
+      "phases": {
+        "commitMs": 0.9660917199999881,
+        "findMs": 0.00774907999998959,
+        "commits": 2,
+        "finds": 1,
+        "engineSharePercent": 69.46359503310698
+      }
+    },
+    {
+      "scenario": "engine/commit",
+      "nodes": 10000,
+      "samples": 50,
+      "meanMs": 4.576779180000012,
+      "p50Ms": 4.504145499999993,
+      "p95Ms": 5.167197249999964,
+      "minMs": 4.194875000000138,
+      "maxMs": 5.46875
+    },
+    {
+      "scenario": "engine/find-leaf",
+      "nodes": 10000,
+      "samples": 50,
+      "meanMs": 0.07837827999998809,
+      "p50Ms": 0.07827050000003055,
+      "p95Ms": 0.08794825000004493,
+      "minMs": 0.06950000000006185,
+      "maxMs": 0.09779200000002675
+    },
+    {
+      "scenario": "engine/find-root",
+      "nodes": 10000,
+      "samples": 50,
+      "meanMs": 5.0201683200000025,
+      "p50Ms": 5.011021000000028,
+      "p95Ms": 5.249424850000037,
+      "minMs": 4.715333000000101,
+      "maxMs": 5.373792000000094
+    },
+    {
+      "scenario": "engine/mutate-one",
+      "nodes": 10000,
+      "samples": 50,
+      "meanMs": 4.44673661999997,
+      "p50Ms": 4.403958499999931,
+      "p95Ms": 4.922599999999977,
+      "minMs": 4.145082999999886,
+      "maxMs": 5.062791999999945
+    },
+    {
+      "scenario": "engine/ten-separate-commits",
+      "nodes": 10000,
+      "samples": 50,
+      "meanMs": 44.68870414000003,
+      "p50Ms": 44.550333500000306,
+      "p95Ms": 45.30039130000016,
+      "minMs": 43.815250000000106,
+      "maxMs": 47.856416999999965
+    },
+    {
+      "scenario": "engine/ten-one-commit",
+      "nodes": 10000,
+      "samples": 50,
+      "meanMs": 4.553448260000005,
+      "p50Ms": 4.5027500000001055,
+      "p95Ms": 5.111760750000076,
+      "minMs": 4.151124999999411,
+      "maxMs": 5.493250000000444
+    },
+    {
+      "scenario": "runtime/query",
+      "nodes": 10004,
+      "samples": 50,
+      "meanMs": 7.2872324800000206,
+      "p50Ms": 7.29077049999978,
+      "p95Ms": 7.995651600000292,
+      "minMs": 6.607500000000073,
+      "maxMs": 8.015124999999898,
+      "phases": {
+        "commitMs": 5.5424767400000015,
+        "findMs": 0.07899254000005385,
+        "commits": 1,
+        "finds": 1,
+        "engineSharePercent": 77.14134680660058
+      }
+    },
+    {
+      "scenario": "runtime/update-one",
+      "nodes": 10004,
+      "samples": 50,
+      "meanMs": 16.338254119999966,
+      "p50Ms": 15.862020999999913,
+      "p95Ms": 18.66998735000043,
+      "minMs": 14.716333000000304,
+      "maxMs": 21.072457999999642,
+      "phases": {
+        "commitMs": 11.845987499999973,
+        "findMs": 0.0703957999999875,
+        "commits": 2,
+        "finds": 1,
+        "engineSharePercent": 72.93547531136078
+      }
+    },
+    {
+      "scenario": "runtime/batch-ten-state-updates",
+      "nodes": 10004,
+      "samples": 50,
+      "meanMs": 15.172640039999933,
+      "p50Ms": 15.145583499999702,
+      "p95Ms": 15.59723384999993,
+      "minMs": 14.125417000000198,
+      "maxMs": 15.95733299999938,
+      "phases": {
+        "commitMs": 10.966683300000078,
+        "findMs": 0.07751842000003308,
+        "commits": 2,
+        "finds": 1,
+        "engineSharePercent": 72.79024408991488
+      }
+    }
+  ]
+}

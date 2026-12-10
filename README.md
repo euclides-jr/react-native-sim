@@ -100,6 +100,19 @@ the next deadline. Async event handlers are invoked without waiting for their
 eventual completion: await the action to flush dispatch, then advance time for any
 timer-backed result. Closing clears timers, subscriptions, and module instances.
 
+## Benchmarks
+
+`npm run benchmark` measures full snapshot commits, queries, synthetic mutations,
+and end-to-end React actions at 100, 1,000, and 10,000 nodes. Defaults are ten warmup
+operations and fifty measured operations per scenario. Use `-- --suite engine`
+or `-- --suite runtime` for a subset, and `-- --output /tmp/results.json` to save
+machine-readable metrics. Timing uses the real wall clock, not virtual app time.
+
+[The recorded baseline and CPU analysis](docs/performance-baseline.md) document
+two local runs, methodology, limitations, and the decision to defer napi-rs until
+a snapshot/batching protocol experiment is measured. Benchmarks are informational;
+CI continues to check correctness without machine-specific timing thresholds.
+
 ## Limitations
 
 React Native compatibility covers a small, tested headless surface, not the full
@@ -114,7 +127,8 @@ The virtual timer clock does not replace Date/performance clocks, host I/O, or t
 entire JS event loop.
 IDs are snapshot-local; press and text actions call handlers directly, not
 the RN responder system. Unsupported exports and deep imports fail; native URL
-operations and animated transitions throw. No performance claims. React Native's
+operations and animated transitions throw. Only the documented local synthetic
+baseline has been measured; no native/device speedup is claimed. React Native's
 installed types describe a broader API than the simulator implements, so the
 compatibility contracts define the supported runtime behavior.
 
@@ -124,4 +138,5 @@ compatibility contracts define the supported runtime behavior.
 2. **Done:** Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack. Verified by package-import contracts and the official native-stack flow with React Navigation hooks.
 3. **Done:** Add focus/blur and simulated hardware back events, safe-area and screens adapters; verify real application imports, focus cleanup, state retention, and mount isolation. Native rendering and transitions remain outside the headless contract.
 4. **Done:** Add scoped native module factories, NativeModules/TurboModuleRegistry lookup, and deterministic global timer/frame scheduling with explicit advancement, cancellation, bounded draining, and cleanup. Unsupported required modules and methods fail explicitly.
-5. Benchmark snapshot and mutation costs; consider napi-rs implementation of Engine, with batched mutations and stable IDs only if profiling warrants it.
+5. **Done:** Benchmark snapshot and mutation costs with independent repeats and CPU profiling. Full-snapshot copies dominate; defer napi-rs and stable IDs pending a measured incremental/batched protocol experiment. See [the baseline](docs/performance-baseline.md).
+6. Prototype a JS snapshot/batching protocol that reduces repeated full-tree copies. Compare it end to end with the recorded baseline while preserving fresh queries, input/query-result isolation, hidden-screen behavior, and async updates. Introduce stable IDs only if the protocol needs them; evaluate napi-rs afterward, including serialization and boundary-crossing costs, if profiling still supports it.

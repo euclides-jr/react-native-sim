@@ -18,6 +18,7 @@ export default defineConfig([
       "src/**/*.{ts,tsx}",
       "test/**/*.{ts,tsx}",
       "examples/**/*.{ts,tsx}",
+      "bench/**/*.{ts,tsx}",
     ],
     extends: [tseslint.configs.recommended],
     rules: {
@@ -35,7 +36,12 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/**/*.tsx", "test/**/*.tsx", "examples/**/*.tsx"],
+    files: [
+      "src/**/*.tsx",
+      "test/**/*.tsx",
+      "examples/**/*.tsx",
+      "bench/**/*.tsx",
+    ],
     plugins: { "react-hooks": reactHooks },
     rules: {
       "react-hooks/rules-of-hooks": "error",
