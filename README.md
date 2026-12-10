@@ -16,6 +16,11 @@ Use `npm run lint:fix` for automatic lint fixes and `npm run format` to format f
 The individual checks are `npm run lint`, `npm run format:check`,
 `npm run typecheck`, and `npm test`.
 
+[GitHub Actions CI](https://github.com/euclides-jr/react-native-sim/actions/workflows/ci.yml)
+runs these checks on Ubuntu with Node 22, 24, and 26 for pushes to `main` and pull
+requests. It installs dependencies from the lockfile with `npm ci` and caches npm
+downloads. The workflow can also be started manually from the Actions tab.
+
 ESLint uses recommended JavaScript and TypeScript rules plus the React Hooks rules
 for this Node-based renderer and its tests. Explicit `any` remains allowed for the
 prototype's dynamic host and screen props; unused bindings are errors, with an
@@ -71,7 +76,7 @@ compatibility contracts define the supported runtime behavior.
 
 ## Next milestone
 
-1. Run the tests and strict type checking in CI.
+1. **Done:** Run the tests and strict type checking in GitHub Actions CI, along with lint and formatting checks, on Node 22, 24, and 26.
 2. **Done:** Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack. Verified by package-import contracts and the official native-stack flow with React Navigation hooks.
 3. Add focus/blur and native back events, safe area and screens adapters; test real application imports.
 4. Add native module registry and deterministic scheduling; fail on unsupported modules.
