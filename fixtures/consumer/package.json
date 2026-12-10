@@ -1,0 +1,31 @@
+{
+  "name": "react-native-sim-consumer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "jest --maxWorkers=2",
+    "typecheck": "tsc --noEmit",
+    "test:jest": "npm test",
+    "test:node": "node --import tsx --import react-native-sim-prototype/register --test test/*.test.tsx"
+  },
+  "dependencies": {
+    "@react-navigation/native": "7.5.3",
+    "@react-navigation/native-stack": "7.21.2",
+    "react": "19.1.0",
+    "react-native": "0.80.2",
+    "react-native-safe-area-context": "5.6.2",
+    "react-native-screens": "4.23.0"
+  },
+  "devDependencies": {
+    "@react-native/babel-preset": "0.80.2",
+    "@types/jest": "30.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "jest": "30.5.2",
+    "react-native-sim-prototype": "file:../..",
+    "sim-entry-exports": "file:./packages/native-exports",
+    "sim-entry-main": "file:./packages/native-main",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "measuredAt": "2026-12-10T07:23:23.032Z",
+  "runtimeRevision": "c0a2d1ef227939fdae18397b8542f8ab557b666e",
+  "node": "v26.0.0",
+  "suite": "runtime",
+  "samplesPerScenario": 50,
+  "warmupPerScenario": 10,
+  "note": "V8 sampling of the runtime-only benchmark process, including startup, mounts, and warmup. Groups are mutually exclusive ancestry categories. Frame self times merge identical function/source names. Profiled wall times are not baseline latency. The raw CPU profile is stored outside the repository.",
+  "sampledDurationMs": 2823.427,
+  "profileDurationMs": 2823.565,
+  "groups": [
+    {
+      "group": "engine commit (inclusive)",
+      "sampledMs": 1758.052,
+      "percent": 62.266600128142144
+    },
+    {
+      "group": "snapshot construction excluding engine",
+      "sampledMs": 547.561,
+      "percent": 19.39348883466794
+    },
+    {
+      "group": "React/reconciler/test-renderer excluding above",
+      "sampledMs": 203.329,
+      "percent": 7.201496620950356
+    },
+    {
+      "group": "garbage collection",
+      "sampledMs": 155.298,
+      "percent": 5.5003370018066695
+    },
+    {
+      "group": "other including startup, fixtures, and harness",
+      "sampledMs": 135.207,
+      "percent": 4.78875494213238
+    },
+    {
+      "group": "engine find (inclusive)",
+      "sampledMs": 16.994,
+      "percent": 0.6018926644818513
+    },
+    {
+      "group": "idle",
+      "sampledMs": 6.986,
+      "percent": 0.24742980781865442
+    }
+  ],
+  "topSelfFrames": [
+    {
+      "function": "structuredClone",
+      "source": "node:internal/worker/js_transferable",
+      "selfMs": 1759.310000000001,
+      "samples": 1406,
+      "percent": 62.31115591088422
+    },
+    {
+      "function": "visit",
+      "source": "src/runtime.tsx",
+      "selfMs": 263.25899999999973,
+      "samples": 212,
+      "percent": 9.324094442675504
+    },
+    {
+      "function": "(garbage collector)",
+      "source": "",
+      "selfMs": 155.29800000000003,
+      "samples": 123,
+      "percent": 5.50033700180667
+    },
+    {
+      "function": "textContent",
+      "source": "src/runtime.tsx",
+      "selfMs": 114.13599999999997,
+      "samples": 92,
+      "percent": 4.04246329017892
+    },
+    {
+      "function": "get children",
+      "source": "node_modules/test-renderer/dist/index.js",
+      "selfMs": 90.141,
+      "samples": 72,
+      "percent": 3.1926095486088357
+    },
+    {
+      "function": "bubbleProperties",
+      "source": "node_modules/react-reconciler/cjs/react-reconciler.development.js",
+      "selfMs": 50.193,
+      "samples": 40,
+      "percent": 1.7777332298656916
+    },
+    {
+      "function": "process.env.NODE_ENV.exports.jsx",
+      "source": "node_modules/react/cjs/react-jsx-runtime.development.js",
+      "selfMs": 30.616000000000003,
+      "samples": 25,
+      "percent": 1.0843559971623138
+    },
+    {
+      "function": "compileForInternalLoader",
+      "source": "node:internal/bootstrap/realm",
+      "selfMs": 26.312,
+      "samples": 22,
+      "percent": 0.9319171347444082
+    },
+    {
+      "function": "fromInstance",
+      "source": "node_modules/test-renderer/dist/index.js",
+      "selfMs": 25.169,
+      "samples": 20,
+      "percent": 0.8914344164024782
+    },
+    {
+      "function": "spawnSync",
+      "source": "node:internal/child_process",
+      "selfMs": 20.101000000000003,
+      "samples": 16,
+      "percent": 0.7119362391873423
+    },
+    {
+      "function": "(program)",
+      "source": "",
+      "selfMs": 17.522,
+      "samples": 14,
+      "percent": 0.6205933427710366
+    },
+    {
+      "function": "<anonymous>",
+      "source": "src/runtime.tsx",
+      "selfMs": 16.399,
+      "samples": 13,
+      "percent": 0.5808189834552124
+    },
+    {
+      "function": "walk",
+      "source": "src/engine.ts",
+      "selfMs": 15.735999999999999,
+      "samples": 15,
+      "percent": 0.5573368817398147
+    },
+    {
+      "function": "process.env.NODE_ENV.exports.createElement",
+      "source": "node_modules/react/cjs/react.development.js",
+      "selfMs": 14.624999999999996,
+      "samples": 12,
+      "percent": 0.5179875378396536
+    },
+    {
+      "function": "O",
+      "source": "node_modules/tsx/dist/register-B1c7OH6V.cjs",
+      "selfMs": 13.767999999999999,
+      "samples": 18,
+      "percent": 0.4876343535710326
+    },
+    {
+      "function": "runWithFiberInDEV",
+      "source": "node_modules/react-reconciler/cjs/react-reconciler.development.js",
+      "selfMs": 13.447000000000001,
+      "samples": 11,
+      "percent": 0.4762651912020392
+    },
+    {
+      "function": "<anonymous>",
+      "source": "node_modules/test-renderer/dist/index.js",
+      "selfMs": 12.562,
+      "samples": 10,
+      "percent": 0.44492030429687035
+    },
+    {
+      "function": "isHidden",
+      "source": "src/runtime.tsx",
+      "selfMs": 11.29,
+      "samples": 9,
+      "percent": 0.39986867023656003
+    },
+    {
+      "function": "wrapSafe",
+      "source": "node:internal/modules/cjs/loader",
+      "selfMs": 7.5489999999999995,
+      "samples": 7,
+      "percent": 0.2673701144035245
+    },
+    {
+      "function": "appendChild",
+      "source": "node_modules/test-renderer/dist/index.js",
+      "selfMs": 7.526999999999999,
+      "samples": 6,
+      "percent": 0.2665909194748084
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# RNTL consumer coverage
+
+The repository's test application fixtures use real React Navigation and
+React Native package imports. The RNTL suite verifies application flow and
+platform behavior in a standard React Native Jest environment.
+
+| Flow            | Evidence                                                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Navigation      | Initial screen, forward/back navigation, route parameters, focus/blur, focus-effect cleanup, and retained input state   |
+| Forms and lists | Keyboard submission, state updates after an async interaction, and FlatList row selection                               |
+| Visibility      | Default queries exclude inactive screens. Explicitly selected hidden elements can still receive `fireEvent`.            |
+| Storage         | Both native module lookup APIs, cached import-time handles, isolated stateful factories, and timer-backed async storage |
+| Native events   | Scoped hardware back and URL callbacks update the rendered UI. Initial and runtime URLs route through React Navigation. |
+| Teardown        | RNTL unmount and cleanup run in scope before timers, factories, and subscriptions are discarded.                        |
+
+Run `npm run test:rntl` for the tested integration. The fixtures establish
+repository-level coverage. A separately developed consumer, native-device
+comparison, and additional dependency combinations are tracked in the
+[implementation plan](implementation-plan.md).
