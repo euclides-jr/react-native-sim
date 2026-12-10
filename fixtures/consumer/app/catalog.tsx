@@ -20,6 +20,7 @@ export function CatalogScreen({
       renderItem={({ item }) => (
         <Pressable
           accessibilityLabel={item.title}
+          accessibilityRole="button"
           onPress={() => navigation.navigate("Detail", item)}
         >
           <Text>{item.title}</Text>

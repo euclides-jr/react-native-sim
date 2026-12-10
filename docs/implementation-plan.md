@@ -376,6 +376,6 @@ support a stable budget.
 
 ## Next implementation slice
 
-Milestone 10 resolves C04/C05 using the existing login screen markup. Start
-milestone 11 with bounded list support for C03 and verify the full consumer
-catalog and detail flow.
+Milestone 11 resolves C03 with bounded FlatList support and verifies the full
+consumer form, catalog, and detail flow. Start milestone 12 with the consumer
+service and native-event requirements.

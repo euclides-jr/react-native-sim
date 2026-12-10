@@ -34,13 +34,14 @@ milestone implements the missing contract.
 ## Observed blockers
 
 C01, C02, and C06 are resolved within the [loading contract](loading.md).
-Milestone 10 resolves C04 and C05 for the standalone login fixture. C03 remains open.
+Milestone 10 resolves C04 and C05 for the standalone login fixture. Milestone
+11 resolves C03 for the bounded catalog fixture.
 
 | ID  | Status                                   | Regression                                                                                                             | Milestone |
 | --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------- |
 | C01 | Resolved                                 | Public root, engine, register, types, and Jest exports load from a packed archive; ESM/CommonJS share the app's React. | 9         |
-| C02 | Resolved for fixed iOS profile           | Conflicting .ios/.native/generic files resolve in documented order, with exact explicit extensions.                    | 9         |
-| C03 | Open                                     | Full application import rejects unsupported FlatList; the standalone profile navigation example works.                 | 11        |
+| C02 | Resolved for iOS and Android profiles    | Platform-specific, native, and generic files resolve in documented order, with exact explicit extensions.              | 9         |
+| C03 | Resolved for the fixture                 | The packed app renders FlatList after login and navigates to detail and back.                                          | 11        |
 | C04 | Resolved                                 | The Email input can be queried and edited by test ID.                                                                  | 10        |
 | C05 | Resolved                                 | Role/name disambiguates the original button from its child text and dispatches sign-in.                                | 10        |
 | C06 | Resolved for configured image extensions | Node ESM/CommonJS and Jest load descriptors, without decoding images.                                                  | 9         |
@@ -49,15 +50,15 @@ Milestone 10 resolves C04 and C05 for the standalone login fixture. C03 remains 
 Query/interaction and service diagnostics live in the repository
 `test/jest/navigation.test.tsx`, run from the root with `npm run test:jest`.
 The installed consumer uses simple application tests and installation/loading
-probes; it contains no recording engine or manual simulation scopes. C03 remains an explicit full-app import blocker; it must not be reported
-as a list rendering or navigation pass.
+probes; it contains no recording engine or manual simulation scopes.
 
 ## Consumer checks and simulator contracts
 
 The standalone profile navigation example uses a small renderNavigation helper
 and no app-specific setup. Consumer tests exercise route parameters, forward/back
 navigation, retained form state, and absence of inactive screen content through
-visible outcomes. The full-app list blocker C03 remains open.
+visible outcomes. The full app also exercises form submission, catalog visibility,
+route-parameter detail rendering, and back navigation.
 
 | Stage                        | Evidence                                                                                                                                                                                   | Boundary                                                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -78,8 +79,6 @@ The following are planned requirements, not additional observed pilot failures:
 - Milestone 8 is implemented with shared native declarations, static app imports,
   configure/render, wrappers, per-render overrides, and verified automatic cleanup.
   A separate RN 0.80.2 preset project verifies existing setup/timer coexistence.
-- Milestone 11: text submission/focus semantics and configurable platform profiles.
-  The app declares onSubmitEditing, but current tests do not dispatch it.
 - Milestone 12: restored sessions, request retry/cancellation, native events,
   linking, and third-party storage/connectivity package integration. The first
   inventory does not imply these packages have been tested.
@@ -101,4 +100,5 @@ outside the consumer fixture. Its Node tests retain only installation/loading
 probes, separate from ordinary application tests.
 Public interface and loading requirements C01/C02/C06 are implemented in milestone 9.
 Milestone 10 resolves C04 and C05 with selectors and bounded observation while
-preserving the consumer markup. C03 remains open for milestone 11.
+preserving the login markup. Milestone 11 resolves C03 and adds the platform
+profiles and form interactions needed by the full fixture.

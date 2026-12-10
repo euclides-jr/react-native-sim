@@ -32,8 +32,7 @@ nodes so accidentally selecting the portable view cannot pass unnoticed. This is
 not evidence of UIKit, Android, Fabric, or native screens execution.
 
 Configured application image assets and bundled navigation PNG icons resolve to
-URI descriptors without image decoding. Application files use the fixed iOS
-extension precedence; this does not add Android runtime support.
+URI descriptors without image decoding. Application files use the selected process profile for extension precedence.
 Node 22.24+ or Node 24.24+ is required. Older releases such as 22.15 and 24.0 fail
 with the combined synchronous/tsx module loaders; the minimums are the verified
 maintenance releases. No package-source workaround is applied.
@@ -45,7 +44,7 @@ maintenance releases. No package-source workaround is applied.
 | Core hosts          | `View`, `Text`, `Pressable`, `TextInput`, and `Image` produce host nodes; no native layout or ref methods.                                                                                                                                    |
 | Queries             | Explicit accessibility labels override nested visible text. `hidden`, `accessibilityElementsHidden`, `aria-hidden`, and flattened `display: none` hide whole subtrees. Full ARIA parity is not implemented.                                   |
 | Press/text actions  | Direct `onPress`/`onChangeText` invocation inside async `act()`; disabled and read-only views reject interaction. No responder negotiation or realistic gesture/key sequence.                                                                 |
-| Styles and platform | Style creation/flattening/composition, absolute-fill constants, and a one-unit hairline. Fixed iOS 18 fixture, 390 × 844 logical units, scale/font scale 1, LTR. No device claim or dynamic `Dimensions` events.                              |
+| Styles and platform | Style creation/flattening/composition, absolute-fill constants, and a one-unit hairline. Process-selected iOS or Android fixture, scale/font scale 1, LTR. No device claim or dynamic `Dimensions` events.                                    |
 | Navigation          | Official native-stack JS view; typed props, navigation hooks, route params, retained screen state, focus/blur, `useIsFocused`, and `useFocusEffect` cleanup. No forged blur events for removed screens.                                       |
 | Screens             | `ScreenContainer`, `ScreenStack`, `ScreenStackItem`, and `Screen` host boundaries. Activity 0 hides descendants without unmounting; 1 and 2 allow content, subject to accessibility hiding. Native-stack supplies route visibility.           |
 | Back                | Per-mount Android-style `hardwareBackPress` delivery, reverse registration order, duplicate-handler suppression, early consumption, removal, and cleanup. Unhandled back returns `false`; native app exit throws.                             |
@@ -80,9 +79,8 @@ text. Explicit `role` takes precedence over `accessibilityRole`; TextInput
 defaults to `textbox`. Roles on other hosts come from app markup. State covers
 disabled, selected, checked (including mixed), busy, and expanded. The
 corresponding ARIA prop takes precedence where provided. A control's own
-`disabled` prop also disables interaction. Input values reflect the declared
-`value`, then `defaultValue`, then an empty string. Native uncontrolled
-editing state is outside this contract.
+`disabled` prop also disables interaction. Input values reflect the controlled `value` or the current uncontrolled value.
+Uncontrolled inputs initialize from `defaultValue` or an empty string.
 
 Use `within: { testID: "form" }` to search descendants of matching scope
 roots. Overlapping scopes yield each descendant once. All queries prune hidden
@@ -108,6 +106,41 @@ boundary. Virtual waits do not sleep for host I/O and have a total limit of
 errors and unhandled application action rejections propagate.
 Use assertions or queries inside the callback so that a failed observation
 throws and can be retried.
+
+## Bounded lists and input interactions
+
+`FlatList` renders all supplied rows in data order, up to 1000 items. It supports
+`data`, `renderItem`, `keyExtractor`, and the documented host props `testID`,
+`accessibilityLabel`, `accessibilityRole`, `accessibilityElementsHidden`,
+`aria-hidden`, and `style`. Keys default to the item's key, then its id, then its
+index. Duplicate keys reject. Stable keys preserve row state on reorder. The
+list is a headless host boundary. Unsupported props, ref operations, and
+separator updates reject. The simulator models mounted content without viewport
+visibility, scrolling, or virtualization.
+
+`focus`, `blur`, `clear`, and `submit` accept a visible TextInput selector.
+Focus is exclusive per mount. Focus transfer sends end-editing and blur on the
+previous input before focus on the next. Hidden or unmounted inputs lose focus
+without synthetic events. `clear` uses the same text-change path as replacing the
+input with an empty string. The controlled prop stays authoritative, and
+uncontrolled edits persist for the lifetime of the input host.
+
+`submit` directly dispatches `onSubmitEditing` with `nativeEvent.text` and can be
+used without focusing first. Default single-line submission, or explicit
+`blurAndSubmit`, sends submit before end-editing and blur if the input is focused.
+`submitBehavior="submit"` keeps focus. Legacy `blurOnSubmit` applies when the
+explicit behavior is absent. Multiline newline insertion rejects. Focus, blur,
+and end-editing callbacks receive the same text-only payload. These are synthetic
+callbacks without keyboard, selection, responder, or bubbling behavior.
+
+## Platform profiles
+
+Set `REACT_NATIVE_SIM_PLATFORM=android` before starting Node or Jest to select
+the Android API 35 fixture (412 × 915). The default is the iOS 18 fixture
+(390 × 844). Both are LTR, use scale and font scale 1, and initialize safe-area
+insets to zero. The selected profile governs `Platform.OS`, `Platform.Version`,
+`Platform.select`, `Dimensions`, and [application file selection](loading.md).
+Use separate runs for different profiles.
 
 ## Runtime controls
 
@@ -139,7 +172,8 @@ all fields must be finite, and sizes/insets nonnegative. Updates affect that
 provider only. Nested providers inherit initial metrics at mount; later native
 insets events remain provider-specific. Initial props are initial values, not a
 controlled update API. A provider with no metrics or parent uses the zero-inset
-390 × 844 fixture. Updating safe-area frame does not change `Dimensions`.
+frame for the selected profile. Updating safe-area frame does not change
+`Dimensions`.
 
 Use native-stack options `headerShown: false`, `animation: "none"`, and
 `gestureEnabled: false`. Requests for native headers, transitions, modal
@@ -262,9 +296,9 @@ clock are simulated. This does not claim whole-process deterministic execution.
 
 The [external consumer inventory](consumer-compatibility.md) records installation,
 standalone screen mounting, service/store integration, and current adoption
-blockers against a separate npm install. Its full application entry remains
-blocked by FlatList. The standalone login fixture uses role/name and test ID
-selectors to exercise submission and observe success and failure.
+behavior against a separate npm install. The full fixture submits its form,
+renders the catalog, and navigates to a detail screen and back. The standalone
+login fixture also verifies async success and failure.
 
 - `examples/navigation-app.tsx` imports only public application dependencies;
   it knows nothing about the simulator runtime or adapters.

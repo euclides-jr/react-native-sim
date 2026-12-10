@@ -1,4 +1,5 @@
 import React from "react";
+import { Dimensions } from "react-native";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mount } from "../src/runtime.tsx";
@@ -107,7 +108,9 @@ test("back events and safe-area updates are isolated between live application mo
       insets: { top: 20, right: 0, bottom: 10, left: 0 },
     });
     first.visible("Insets 20/10; frame 800x600");
-    second.visible("Insets 0/0; frame 390x844");
+    const { width, height } = Dimensions.get("window");
+
+    second.visible(`Insets 0/0; frame ${width}x${height}`);
     assert.equal(await first.back(), true);
     first.visible("Start focused");
     second.visible("Form focused");

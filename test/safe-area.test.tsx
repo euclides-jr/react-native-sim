@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Text, StyleSheet } from "react-native";
+import { Dimensions, Text, StyleSheet } from "react-native";
 import {
   SafeAreaProvider,
   SafeAreaView,
@@ -35,7 +35,9 @@ test("safe-area hooks require a provider and failed mounts clean up", async () =
   );
 
   try {
-    app.visible("value:0/0:390x844");
+    const { width, height } = Dimensions.get("window");
+
+    app.visible(`value:0/0:${width}x${height}`);
   } finally {
     await app.close();
   }

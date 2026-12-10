@@ -125,6 +125,8 @@ async function mountInScope(
   let closed = false;
   let nodes = new Map<number, TestInstance>();
   let snapshot: View | undefined;
+  let focusedInput: object | undefined;
+  const visibleInputs = new Map<object, TestInstance>();
 
   function ensureOpen() {
     if (closed) throw new Error("App is closed");
@@ -143,19 +145,31 @@ async function mountInScope(
   function sync() {
     ensureOpen();
     nodes = new Map();
+    visibleInputs.clear();
     let id = 0;
 
-    function visit(node: TestInstance): { view: View; content: string } {
+    function visit(
+      node: TestInstance,
+      ancestorHidden = false,
+    ): { view: View; content: string } {
       const key = ++id;
       const hidden = isHidden(node);
       const children: View[] = [];
       const text: string[] = [];
 
       nodes.set(key, node);
+      const subtreeHidden = hidden || ancestorHidden;
+
+      if (
+        !subtreeHidden &&
+        node.type === "TextInput" &&
+        node.props.inputIdentity
+      )
+        visibleInputs.set(node.props.inputIdentity, node);
       for (const child of node.children) {
         if (typeof child === "string") text.push(child);
         else {
-          const result = visit(child);
+          const result = visit(child, subtreeHidden);
 
           children.push(result.view);
           text.push(result.content);
@@ -187,6 +201,8 @@ async function mountInScope(
         typeof child === "string" ? [] : [visit(child).view],
       ),
     };
+    if (focusedInput && !visibleInputs.has(focusedInput))
+      focusedInput = undefined;
     // The owned engine copies its input. Isolate the runtime tree from caller-supplied engines.
     engine.commit(customEngine ? structuredClone(snapshot) : snapshot);
   }
@@ -201,6 +217,8 @@ async function mountInScope(
       closed = true;
       scope.dispose();
       nodes.clear();
+      visibleInputs.clear();
+      focusedInput = undefined;
       snapshot = undefined;
       engine.reset();
     }
@@ -366,23 +384,96 @@ async function mountInScope(
     return view;
   }
 
+  function actionNode(target: string | Query) {
+    const view = typeof target === "string" ? visible(target) : getBy(target);
+    const node = nodes.get(view.id)!;
+
+    if (metadata(node, "").state?.disabled) throw new Error("Disabled view");
+
+    return node;
+  }
+
+  function requireEditable(node: TestInstance) {
+    if (node.props.editable === false || node.props.readOnly === true)
+      throw new Error("Read-only view");
+  }
+
   async function invoke(
     target: string | Query,
     handler: string,
     ...args: unknown[]
   ) {
-    const view = typeof target === "string" ? visible(target) : getBy(target);
-    const node = nodes.get(view.id)!;
+    const node = actionNode(target);
 
-    if (metadata(node, "").state?.disabled) throw new Error("Disabled view");
-    if (handler === "onChangeText" && node.props.editable === false)
-      throw new Error("Read-only view");
+    if (handler === "onChangeText") requireEditable(node);
     if (typeof node.props[handler] !== "function")
       throw new Error(`Unsupported interaction: ${handler}`);
     await update(async () => {
-      // Native event dispatch does not await asynchronous handler completion.
-      // Pending timer work is driven explicitly by advanceTime/runAllTimers.
-      scope.observe(node.props[handler](...args));
+      dispatch(node, handler, ...args);
+    });
+  }
+
+  function dispatch(node: TestInstance, handler: string, ...args: unknown[]) {
+    // Native dispatch does not await asynchronous handlers.
+    scope.observe(node.props[handler]?.(...args));
+  }
+
+  function inputEvent(node: TestInstance) {
+    return { nativeEvent: { text: node.props.value as string } };
+  }
+
+  function blurFocusedInput() {
+    const node = focusedInput && visibleInputs.get(focusedInput);
+
+    focusedInput = undefined;
+    if (!node) return;
+    dispatch(node, "onEndEditing", inputEvent(node));
+    dispatch(node, "onBlur", inputEvent(node));
+  }
+
+  async function interactWithInput(
+    target: string | Query,
+    action: "focus" | "blur" | "submit" | "clear",
+  ) {
+    const node = actionNode(target);
+    const identity = node.props.inputIdentity as object | undefined;
+
+    if (node.type !== "TextInput" || !identity || !visibleInputs.has(identity))
+      throw new Error(
+        `Unsupported interaction: ${action} requires a visible TextInput`,
+      );
+    if (action !== "blur") requireEditable(node);
+
+    await update(async () => {
+      if (action === "focus") {
+        if (focusedInput === identity) return;
+        blurFocusedInput();
+        focusedInput = identity;
+        dispatch(node, "onFocus", inputEvent(node));
+      } else if (action === "clear") {
+        dispatch(node, "onChangeText", "");
+      } else if (action === "blur") {
+        if (focusedInput === identity) blurFocusedInput();
+      } else {
+        const { multiline, blurOnSubmit, submitBehavior } = node.props;
+        const behavior =
+          submitBehavior ??
+          (multiline
+            ? blurOnSubmit
+              ? "blurAndSubmit"
+              : "newline"
+            : blurOnSubmit === false
+              ? "submit"
+              : "blurAndSubmit");
+
+        if (multiline && behavior === "newline")
+          throw new Error(
+            "Unsupported interaction: multiline newline insertion",
+          );
+        dispatch(node, "onSubmitEditing", inputEvent(node));
+        if (focusedInput === identity && behavior !== "submit")
+          blurFocusedInput();
+      }
     });
   }
 
@@ -390,6 +481,10 @@ async function mountInScope(
     press: (label: string | Query) => invoke(label, "onPress"),
     type: (label: string | Query, value: string) =>
       invoke(label, "onChangeText", value),
+    clear: (target: string | Query) => interactWithInput(target, "clear"),
+    focus: (target: string | Query) => interactWithInput(target, "focus"),
+    blur: (target: string | Query) => interactWithInput(target, "blur"),
+    submit: (target: string | Query) => interactWithInput(target, "submit"),
     getBy,
     queryBy: (query: Query) => single(query, true),
     queryAll,

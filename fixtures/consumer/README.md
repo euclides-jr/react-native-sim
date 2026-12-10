@@ -54,8 +54,8 @@ using a small shared render helper.
   transitions, and gestures are disabled under the supported headless contract.
 - `app/app.tsx` is the full entry: providers, a session store, authentication,
   official native stack, FlatList catalog, and route-parameter detail screen.
-  Its import currently fails on unsupported FlatList; the test preserves this
-  blocker rather than replacing the list.
+  The packaged Jest test submits the form, opens a catalog item, checks its
+  route parameters through detail text, and navigates back.
 - `app/login.tsx` exports the same LoginScreen used by the full app and a
   standalone LoginApp entry with real navigation and safe-area providers.
   Tests select the email field by test ID and submit using the existing button role

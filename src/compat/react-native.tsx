@@ -1,4 +1,6 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
+import type { TextInputProps } from "react-native";
+import profile from "../platform.cjs";
 
 export { BackHandler } from "./back-handler.ts";
 
@@ -17,17 +19,46 @@ export const Text = host("Text");
 
 export const Pressable = host("Pressable");
 
-export const TextInput = host("TextInput");
+const TextInputHost = host("TextInput");
+
+export function TextInput({
+  ref: _ref,
+  value,
+  defaultValue,
+  onChangeText,
+  ...props
+}: TextInputProps & { ref?: unknown }) {
+  const identity = useRef({});
+  const [uncontrolledValue, setValue] = useState(defaultValue ?? "");
+
+  return React.createElement(TextInputHost, {
+    ...props,
+    inputIdentity: identity.current,
+    value: value ?? uncontrolledValue,
+    onChangeText(text: string) {
+      if (value === undefined) setValue(text);
+
+      return onChangeText?.(text);
+    },
+  });
+}
+
+export { FlatList } from "./flat-list.tsx";
 
 export const Image = host("Image");
 
 export const Platform = {
-  OS: "ios",
-  Version: 18,
+  OS: profile.os,
+  Version: profile.version,
   isPad: false,
   isTV: false,
-  select<T>(options: { ios?: T; native?: T; default?: T }): T | undefined {
-    if ("ios" in options) return options.ios;
+  select<T>(options: {
+    ios?: T;
+    android?: T;
+    native?: T;
+    default?: T;
+  }): T | undefined {
+    if (profile.os in options) return options[profile.os];
     if ("native" in options) return options.native;
 
     return options.default;
@@ -56,7 +87,12 @@ export const StyleSheet = {
   },
 };
 
-const windowSize = { width: 390, height: 844, scale: 1, fontScale: 1 };
+const windowSize = {
+  width: profile.width,
+  height: profile.height,
+  scale: 1,
+  fontScale: 1,
+};
 
 export const Dimensions = {
   get(name: string) {

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { describe, expect, jest, test } from "@jest/globals";
-import { Pressable, Text, View } from "react-native";
-import * as Native from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 import {
   mount,
   createSimulator,
@@ -97,7 +96,15 @@ describe("installed Jest runtime", () => {
     await expect(simulator.mount(<Text>retry</Text>)).rejects.toThrow();
   });
 
-  test("inventory: missing FlatList does not become a successful fallback", () => {
-    expect("FlatList" in Native).toBe(false);
+  test("FlatList renders rows through the Jest adapter", async () => {
+    const app = await mount(
+      <FlatList
+        testID="list"
+        data={[{ id: "one", title: "First row" }]}
+        renderItem={({ item }) => <Text>{item.title}</Text>}
+      />,
+    );
+
+    app.expectPresent({ text: "First row", within: { testID: "list" } });
   });
 });

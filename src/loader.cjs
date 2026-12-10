@@ -1,3 +1,4 @@
+const { os } = require("./platform.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
@@ -85,7 +86,7 @@ function createLoader(rootDir) {
     if (!filename || !local(filename)) return request;
     if (path.extname(filename)) return filename;
     for (const base of [filename, path.join(filename, "index")]) {
-      for (const suffix of [".ios", ".native", ""]) {
+      for (const suffix of [`.${os}`, ".native", ""]) {
         for (const extension of extensions) {
           const candidate = `${base}${suffix}${extension}`;
 
@@ -151,7 +152,7 @@ function createLoader(rootDir) {
   }
 
   function explain(error, request, importer) {
-    error.message = `[react-native-sim platform=ios] Cannot load '${request}' from '${importer}'. Check ${configFile}. ${error.message}`;
+    error.message = `[react-native-sim platform=${os}] Cannot load '${request}' from '${importer}'. Check ${configFile}. ${error.message}`;
 
     return error;
   }

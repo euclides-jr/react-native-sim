@@ -6,10 +6,11 @@ import type {
   SafeAreaProviderProps,
   SafeAreaViewProps,
 } from "react-native-safe-area-context";
+import profile from "../platform.cjs";
 import { View, flattenStyle } from "./react-native.tsx";
 
 export const initialWindowMetrics: Metrics = {
-  frame: { x: 0, y: 0, width: 390, height: 844 },
+  frame: { x: 0, y: 0, width: profile.width, height: profile.height },
   insets: { top: 0, right: 0, bottom: 0, left: 0 },
 };
 
