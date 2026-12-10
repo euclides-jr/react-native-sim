@@ -48,3 +48,6 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Install and check external consumer
+        run: npm run test:consumer

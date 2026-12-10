@@ -54,6 +54,12 @@ calendar estimates until milestone 6 establishes the package and API inventory.
 
 ## Milestone 6 External consumer and compatibility inventory
 
+Implementation status: the [consumer fixture](../fixtures/consumer/README.md),
+installation/bootstrap smoke test, and [compatibility inventory](consumer-compatibility.md)
+are implemented. The full entry and button submission remain executable blockers;
+the service tests do not claim complete UI flows. Selection of an independently
+developed second pilot remains outstanding before claiming existing-app adoption.
+
 ### Implementation
 
 1. Create a separate consumer fixture with its own package manifest and TypeScript

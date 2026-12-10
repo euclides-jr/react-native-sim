@@ -188,6 +188,12 @@ clock are simulated. This does not claim whole-process deterministic execution.
 
 ## Evidence and boundaries
 
+The [external consumer inventory](consumer-compatibility.md) records installation,
+standalone screen mounting, service/store integration, and current adoption
+blockers against a separate npm install. Its full application entry remains
+blocked by FlatList; normal button markup also exposes ambiguous label matching.
+Expected-failure inventory tests do not establish support for those features.
+
 - `examples/navigation-app.tsx` imports only public application dependencies;
   it knows nothing about the simulator runtime or adapters.
 - `test/flow.test.tsx` mounts it and checks navigation, native JS view selection,

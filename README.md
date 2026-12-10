@@ -136,12 +136,17 @@ compatibility contracts define the supported runtime behavior.
 
 The [application integration testing implementation plan](docs/implementation-plan.md)
 defines milestones 6–12 and their completion gates. It prioritizes external
-application adoption and compatibility before the snapshot/batching experiment
-listed below, which moves to milestone 12 in that plan.
+application adoption and compatibility before snapshot/batching optimization.
 
 1. **Done:** Run the tests and strict type checking in GitHub Actions CI, along with lint and formatting checks, on Node 22, 24, and 26.
 2. **Done:** Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack. Verified by package-import contracts and the official native-stack flow with React Navigation hooks.
 3. **Done:** Add focus/blur and simulated hardware back events, safe-area and screens adapters; verify real application imports, focus cleanup, state retention, and mount isolation. Native rendering and transitions remain outside the headless contract.
 4. **Done:** Add scoped native module factories, NativeModules/TurboModuleRegistry lookup, and deterministic global timer/frame scheduling with explicit advancement, cancellation, bounded draining, and cleanup. Unsupported required modules and methods fail explicitly.
 5. **Done:** Benchmark snapshot and mutation costs with independent repeats and CPU profiling. Full-snapshot copies dominate; defer napi-rs and stable IDs pending a measured incremental/batched protocol experiment. See [the baseline](docs/performance-baseline.md).
-6. Prototype a JS snapshot/batching protocol that reduces repeated full-tree copies. Compare it end to end with the recorded baseline while preserving fresh queries, input/query-result isolation, hidden-screen behavior, and async updates. Introduce stable IDs only if the protocol needs them; evaluate napi-rs afterward, including serialization and boundary-crossing costs, if profiling still supports it.
+6. **Fixture implemented:** Add a separate npm consumer, installation/bootstrap smoke tests, and an executable [compatibility inventory](docs/consumer-compatibility.md). Full-app and button-submission blockers remain explicit. An independently developed second pilot is still outstanding; no existing-app adoption claim is made.
+7. **Next:** Define public package exports and implement the consumer's platform/asset loading requirements. See the implementation plan for subsequent testing, component, service, and isolation milestones; snapshot/batching optimization is milestone 12.
+
+Run `npm run test:consumer` to install the consumer's locked dependencies, check
+its types, and run its tests. The command refreshes a copied local simulator
+package and is included in `npm run check` and CI. The fixture uses provisional
+installed source subpaths until milestone 7 provides public exports.

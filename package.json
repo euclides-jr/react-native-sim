@@ -9,12 +9,13 @@
     "benchmark": "node --import tsx --import ./src/register.mjs bench/benchmark.tsx",
     "test": "node --import tsx --import ./src/register.mjs --test test/*.test.ts test/*.test.tsx",
     "test:engine": "node --experimental-strip-types --test test/engine*.test.ts",
+    "test:consumer": "npm ci --prefix fixtures/consumer --ignore-scripts --no-audit --no-fund && npm run typecheck --prefix fixtures/consumer && npm test --prefix fixtures/consumer",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "npm run lint -- --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:consumer"
   },
   "dependencies": {
     "@react-navigation/native": "7.5.3",
