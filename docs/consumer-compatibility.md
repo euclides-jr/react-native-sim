@@ -18,7 +18,7 @@ constraints. CI results, rather than a local run, establish those combinations.
 ## Reproduce
 
 Run `npm run test:consumer` from the repository root. It refreshes the local
-package copy, checks consumer types, and runs all consumer tests. After installation,
+package copy, checks consumer types, and runs the Node inventory and Jest consumer projects. After installation,
 individual tests can be run from `fixtures/consumer`:
 
 ```sh
@@ -33,17 +33,18 @@ milestone implements the missing contract.
 
 ## Observed blockers
 
-All six blockers are required for the initial application profile. Classification
+C01 is partially addressed by public Jest preset/runtime subpaths; general package
+exports remain planned. All six blockers are required for the initial application profile. Classification
 identifies where to implement them, without weakening current runtime contracts.
 
-| ID  | Stage                     | Minimal reproduction and observed result                                                                                                        | Needed behavior                                                                                                                       | Milestone   |
-| --- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| C01 | Resolution                | `loading.test.tsx`: importing mount from the package root fails with ERR_MODULE_NOT_FOUND. Tests currently use installed source subpaths.       | Public runtime/bootstrap/type exports and a supported consumer setup (minimum Jest entries in 7, simple setup in 8).                  | 7–9         |
-| C02 | Resolution                | `probes/platform-entry.ts` imports `./platform`; subprocess output is generic despite the iOS fixture and a sibling platform.ios.ts.            | Explicit platform extension precedence with conflicting-candidate tests.                                                              | 9           |
-| C03 | Module linking            | Importing the complete `app/app.tsx` fails because react-native has no FlatList export. LoginApp can mount separately.                          | Bounded list behavior enabling catalog and detail navigation without replacing application code.                                      | 11          |
-| C04 | Querying                  | The mounted Email input has testID email-field, but visible("email-field") finds zero matches.                                                  | A distinct test ID query contract; label matching must remain distinct.                                                               | 10          |
-| C05 | Interaction target lookup | The normal Sign in Pressable has an explicit label and a Text child with the same text. press("Sign in") finds two matches; no request is sent. | Role/name or otherwise explicitly scoped action queries that distinguish the button from its text without hiding valid query matches. | 10, then 11 |
-| C06 | Loading                   | Importing `probes/logo.png` fails with ERR_UNKNOWN_FILE_EXTENSION. The navigation-only icon rule does not cover application assets.             | Configured application asset descriptors with explicit decoding/rendering limits.                                                     | 9           |
+| ID  | Stage                     | Minimal reproduction and observed result                                                                                                                                           | Needed behavior                                                                                                                       | Milestone   |
+| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| C01 | Resolution                | `loading.test.tsx`: importing mount from the package root fails with ERR_PACKAGE_PATH_NOT_EXPORTED. Public Jest subpaths now exist. Tests currently use installed source subpaths. | Public runtime/bootstrap/type exports and a supported consumer setup (minimum Jest entries in 7, simple setup in 8).                  | 7–9         |
+| C02 | Resolution                | `probes/platform-entry.ts` imports `./platform`; subprocess output is generic despite the iOS fixture and a sibling platform.ios.ts.                                               | Explicit platform extension precedence with conflicting-candidate tests.                                                              | 9           |
+| C03 | Module linking            | Importing the complete `app/app.tsx` fails because react-native has no FlatList export. LoginApp can mount separately.                                                             | Bounded list behavior enabling catalog and detail navigation without replacing application code.                                      | 11          |
+| C04 | Querying                  | The mounted Email input has testID email-field, but visible("email-field") finds zero matches.                                                                                     | A distinct test ID query contract; label matching must remain distinct.                                                               | 10          |
+| C05 | Interaction target lookup | The normal Sign in Pressable has an explicit label and a Text child with the same text. press("Sign in") finds two matches; no request is sent.                                    | Role/name or otherwise explicitly scoped action queries that distinguish the button from its text without hiding valid query matches. | 10, then 11 |
+| C06 | Loading                   | Importing `probes/logo.png` fails with ERR_UNKNOWN_FILE_EXTENSION. The navigation-only icon rule does not cover application assets.                                                | Configured application asset descriptors with explicit decoding/rendering limits.                                                     | 9           |
 
 `test/loading.test.tsx` isolates loader failures in fresh bootstrapped subprocesses.
 `test/consumer.test.tsx` exercises component/query failures against the installed
@@ -66,8 +67,8 @@ as a list rendering or navigation pass.
 
 The following are planned requirements, not additional observed pilot failures:
 
-- Milestone 7: required Jest preset/environment integration, mocks, transforms,
-  and explicit timer ownership.
+- Milestone 7 is implemented for the documented Jest 30.5.2 profile, with
+  preset/environment integration, mocks, transforms, and explicit timer ownership.
 - Milestone 8: one shared app helper, simple bootstrap, static-import handling,
   and verified automatic per-test cleanup.
 - Milestone 10: bounded async queries, absence/multiple-match APIs, role/state/value
@@ -86,10 +87,11 @@ The following are planned requirements, not additional observed pilot failures:
 
 ## Next implementation choices
 
-Milestone 7 now makes Jest integration mandatory; milestone 8 simplifies setup
-and bootstrap. The current node:test helper is an infrastructure baseline, not
-an acceptable final consumer experience. Deliver the minimum public Jest entries
-from C01 in milestone 7, then shared app setup and automatic cleanup in milestone 8.
+Milestone 7 implements the required Jest integration; milestone 8 simplifies setup
+and bootstrap. Public Jest entries from C01 and the installed Jest suite are implemented; see
+[the Jest contract](jest.md). Shared app setup and native-spec bootstrap move next
+in milestone 8, building on the existing per-test cleanup. The Node inventory
+helper remains diagnostic infrastructure rather than the intended consumer API.
 Complete public interface and platform/asset requirements C02/C06 in milestone 9.
 The first milestone 10 query change should distinguish a button by role and name,
 using C05 as its observable regression rather than changing the button markup.

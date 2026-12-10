@@ -5,6 +5,12 @@ compatibility. `npm test` runs the contracts against the pinned dependencies.
 
 ## Module resolution and versions
 
+An opt-in [Jest 30.5.2 integration](jest.md) provides its own resolver,
+transformer, environment, and public Jest runtime entry. It runs without Node
+preload flags. The Node bootstrap contract below remains the internal regression
+path. Jest uses transformed CommonJS execution, not native ESM; its timer and
+module-reload restrictions are documented separately.
+
 Register `tsx` and `src/register.mjs` before importing an app. Both ESM imports
 and CommonJS `require("react-native")` resolve to the host adapter. The loader also
 maps `react-native-safe-area-context` and `react-native-screens` to bounded

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useSyncExternalStore } from "react";
 import { TurboModuleRegistry } from "react-native";
 import type { TurboModule } from "react-native";
+import { apiHost } from "./api-host.ts";
 
 interface SessionStorage extends TurboModule {
   setItem(key: string, value: string): Promise<void>;
@@ -19,7 +20,7 @@ export type Transport = (
 export function createApi(transport: Transport = fetch) {
   return {
     async login(email: string): Promise<Session> {
-      const response = await transport("https://example.invalid/session", {
+      const response = await transport(apiHost, {
         method: "POST",
         body: JSON.stringify({ email }),
       });

@@ -9,7 +9,7 @@
     "benchmark": "node --import tsx --import ./src/register.mjs bench/benchmark.tsx",
     "test": "node --import tsx --import ./src/register.mjs --test test/*.test.ts test/*.test.tsx",
     "test:engine": "node --experimental-strip-types --test test/engine*.test.ts",
-    "test:consumer": "npm ci --prefix fixtures/consumer --ignore-scripts --no-audit --no-fund && npm run typecheck --prefix fixtures/consumer && npm test --prefix fixtures/consumer",
+    "test:consumer": "npm ci --prefix fixtures/consumer --ignore-scripts --no-audit --no-fund && npm run typecheck --prefix fixtures/consumer && npm run test:node --prefix fixtures/consumer && npm test --prefix fixtures/consumer",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "npm run lint -- --fix",
@@ -18,9 +18,16 @@
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:consumer"
   },
   "dependencies": {
+    "@babel/core": "7.29.17",
+    "@babel/plugin-transform-dynamic-import": "7.29.17",
+    "@babel/plugin-transform-modules-commonjs": "7.29.17",
+    "@babel/preset-react": "7.29.17",
+    "@babel/preset-typescript": "7.29.17",
     "@react-navigation/native": "7.5.3",
     "@react-navigation/native-stack": "7.21.2",
     "@react-navigation/routers": "^7.0.0",
+    "babel-jest": "30.5.2",
+    "jest-environment-node": "30.5.2",
     "react": "19.1.0",
     "react-native": "0.80.2",
     "react-native-safe-area-context": "5.6.2",
@@ -40,5 +47,20 @@
     "tsx": "^4.19.0",
     "typescript": "^5.8.0",
     "typescript-eslint": "^8.75.0"
+  },
+  "exports": {
+    "./jest": "./src/jest/preset.cjs",
+    "./jest/jest-preset": "./src/jest/preset.cjs",
+    "./jest/runtime": "./src/jest/runtime.ts",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "jest": "30.5.2"
+  },
+  "peerDependenciesMeta": {
+    "jest": {
+      "optional": true
+    }
   }
 }

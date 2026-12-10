@@ -85,6 +85,18 @@ test("the consumer uses an installed copy and shares its React with the runtime"
     requireRuntime.resolve("@react-navigation/native"),
     requireConsumer.resolve("@react-navigation/native"),
   );
+  for (const dependency of [
+    "babel-jest",
+    "jest-environment-node",
+    "@babel/plugin-transform-dynamic-import",
+  ]) {
+    assert.ok(
+      requireRuntime
+        .resolve(dependency)
+        .includes("/fixtures/consumer/node_modules/"),
+      `${dependency} must be installed in the consumer rather than borrowed from the checkout`,
+    );
+  }
 });
 
 test("inventory C05: a labeled button with matching child text is ambiguous", async () => {

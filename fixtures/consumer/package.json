@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --import tsx --import react-native-sim-prototype/src/register.mjs --test test/*.test.tsx",
-    "typecheck": "tsc --noEmit"
+    "test": "jest --maxWorkers=2",
+    "typecheck": "tsc --noEmit",
+    "test:jest": "npm test",
+    "test:node": "node --import tsx --import react-native-sim-prototype/src/register.mjs --test test/*.test.tsx"
   },
   "dependencies": {
     "@react-navigation/native": "7.5.3",
@@ -15,9 +17,11 @@
     "react-native-screens": "4.23.0"
   },
   "devDependencies": {
-    "react-native-sim-prototype": "file:../..",
+    "@types/jest": "30.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.0",
+    "jest": "30.5.2",
+    "react-native-sim-prototype": "file:../..",
     "tsx": "^4.19.0",
     "typescript": "^5.8.0"
   }

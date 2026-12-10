@@ -94,6 +94,13 @@ developed app must be selected before claiming general application adoption.
 
 ## Milestone 7 Jest integration
 
+Implementation status: the installed consumer runs Jest 30.5.2 through public
+preset/runtime entries, with a separate ordinary Jest project. Resolver,
+transformation, navigation, mocks, timer ownership, automatic teardown, and
+module-reload rejection have executable coverage. See [the Jest contract](jest.md)
+for the supported CommonJS execution profile and RNTL interoperability findings.
+Shared app bootstrap and helper simplification remain milestone 8.
+
 ### Implementation
 
 1. Add Jest to the consumer through npm and the checked-in lockfile. Inspect its
@@ -353,10 +360,10 @@ support a stable budget.
 
 ## Next implementation slice
 
-Start milestone 7 with an installed-consumer Jest smoke test and the public
-preset/environment entry needed to run it. Prove resolution and transformation
-before application evaluation, then add navigation and timer/mocking contracts.
-Use milestone 8 to simplify the consumer helper and move lifecycle ownership into
-the integration. Preserve node:test as an internal harness where useful; it is
-not a consumer adoption requirement. Resolve the remaining loader blockers in
-milestone 9 and query blockers in milestone 10.
+Start milestone 8 by simplifying the consumer's application helper and native-spec
+bootstrap on top of the verified Jest integration. Keep package-resolution and
+recording-engine diagnostics in contract tests. Expand the existing automatic
+cleanup and public mount interface into the documented simple application workflow.
+Preserve node:test as an internal harness where useful; it is not a consumer
+adoption requirement. Resolve the remaining loader blockers in milestone 9 and
+query blockers in milestone 10.

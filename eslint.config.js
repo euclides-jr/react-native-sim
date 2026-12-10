@@ -9,7 +9,7 @@ import tseslint from "typescript-eslint";
 export default defineConfig([
   globalIgnores(["node_modules/", "coverage/", "dist/"]),
   {
-    files: ["**/*.{js,mjs,ts,tsx}"],
+    files: ["**/*.{js,cjs,mjs,ts,tsx}"],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },
@@ -53,7 +53,7 @@ export default defineConfig([
   prettier,
   // Prettier preserves these blank lines, so enable them after its reset.
   {
-    files: ["**/*.{js,mjs,ts,tsx}"],
+    files: ["**/*.{js,cjs,mjs,ts,tsx}"],
     plugins: { "@stylistic": stylistic },
     rules: {
       "@stylistic/padding-line-between-statements": [

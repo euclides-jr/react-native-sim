@@ -2,6 +2,11 @@
 
 A Node.js application-flow simulator, not a drop-in React Native replacement yet.
 
+An opt-in [Jest integration](docs/jest.md) now supports the installed consumer on
+Jest 30.5.2. Use the `react-native-sim-prototype/jest` preset and import mount or
+createSimulator from `react-native-sim-prototype/jest/runtime`; run normal Jest
+without Node preload flags. Simpler application bootstrap is the next milestone.
+
 ## Run
 
 Node 22.24+ or Node 24.24+: `npm ci` installs the locked dependencies. `npm test` runs the engine, compatibility contracts, runtime regression tests, and example navigation flow. `npm run typecheck` checks the source and tests in strict mode. `npm run test:engine` runs the dependency-free engine tests without installing dependencies. Older releases such as Node 22.15 and 24.0 fail when combining the tsx and synchronous module loaders.
@@ -145,13 +150,12 @@ and snapshot/batching optimization.
 4. **Done:** Add scoped native module factories, NativeModules/TurboModuleRegistry lookup, and deterministic global timer/frame scheduling with explicit advancement, cancellation, bounded draining, and cleanup. Unsupported required modules and methods fail explicitly.
 5. **Done:** Benchmark snapshot and mutation costs with independent repeats and CPU profiling. Full-snapshot copies dominate; defer napi-rs and stable IDs pending a measured incremental/batched protocol experiment. See [the baseline](docs/performance-baseline.md).
 6. **Fixture implemented:** Add a separate npm consumer, installation/bootstrap smoke tests, and an executable [compatibility inventory](docs/consumer-compatibility.md). Full-app and button-submission blockers remain explicit. An independently developed second pilot is still outstanding; no existing-app adoption claim is made.
-7. **Next:** Add required Jest integration through a supported preset/environment, with verified resolution, transforms, mocks, timer ownership, and consumer tests run by Jest.
-8. Simplify setup/bootstrap with a shared app render helper, public imports, import-time native spec handling, and automatic cleanup. Ordinary tests should follow familiar Jest patterns without manual simulation-lifetime orchestration.
+7. **Implemented:** Add required Jest integration through a public preset/runtime entry, with verified resolution, transforms, mocks, timer ownership, teardown, and consumer tests run by Jest. See the Jest contract for supported versions and limitations.
+8. **Next:** Simplify setup/bootstrap with a shared app render helper, public imports, import-time native spec handling, and automatic cleanup. Ordinary tests should follow familiar Jest patterns without manual simulation-lifetime orchestration.
 9. Complete public package exports and the consumer's platform/asset loading requirements. Queries, components, services, and isolation follow in milestones 10–13; snapshot/batching optimization moves to milestone 14.
 
 Run `npm run test:consumer` to install the consumer's locked dependencies, check
 its types, and run its tests. The command refreshes a copied local simulator
 package and is included in `npm run check` and CI. The fixture uses provisional
-installed source subpaths today. Milestones 7–8 replace that consumer setup with
-Jest integration and a simpler public bootstrap; these capabilities are planned,
-not implemented yet.
+installed source subpaths for Node inventory tests. Jest tests use public preset
+and runtime entries today; milestone 8 simplifies their application bootstrap.

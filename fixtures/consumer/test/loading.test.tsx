@@ -21,12 +21,12 @@ function run(source: string) {
   );
 }
 
-test("inventory C01: the installed package has no public runtime entry", async () => {
+test("inventory C01: Jest subpaths exist but the general runtime entry is not exported", async () => {
   await assert.rejects(
     run(
       'import { mount } from "react-native-sim-prototype"; console.log(mount)',
     ),
-    /ERR_MODULE_NOT_FOUND/,
+    /ERR_PACKAGE_PATH_NOT_EXPORTED/,
   );
 });
 

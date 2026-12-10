@@ -12,7 +12,7 @@ npm run test:consumer
 ```
 
 This installs locked consumer dependencies, checks application/test types, and
-runs the consumer's Node tests. In RTK environments, prefix commands with `rtk`.
+runs the consumer's Node inventory and Jest projects. In RTK environments, prefix commands with `rtk`.
 The root `npm run check` and CI run this command too.
 
 The consumer installs the repository through `file:../..` with `install-links=true`.
@@ -24,11 +24,18 @@ No package is published and no device build is started.
 
 Tests temporarily import `react-native-sim-prototype/src/runtime.tsx` and preload
 `react-native-sim-prototype/src/register.mjs`. These installed source subpaths are
-an interim setup. Milestone 7 adds required Jest integration and its public
-entries; milestone 8 simplifies shared bootstrap, render helpers, and cleanup.
+an interim Node inventory setup. The Jest project uses the public preset and
+runtime entries documented in [the Jest contract](../../docs/jest.md).
+Milestone 8 simplifies shared bootstrap, render helpers, and cleanup.
 Milestone 9 completes the broader public package and application-loading contract.
 The current setup helper is diagnostic infrastructure, not the intended consumer
 experience; ordinary integration tests should use familiar Jest patterns.
+
+After installation, run `npm test --prefix fixtures/consumer` from the
+repository root to run the simulator and ordinary Jest projects. The ordinary
+project retains standard fake timers; the simulator rejects Jest fake timers and
+uses explicit app-clock advancement. Infrastructure-heavy native-spec setup and
+host recording are still present in dedicated contract tests until milestone 8.
 
 ## Application entries and evidence
 
