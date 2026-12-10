@@ -134,6 +134,11 @@ compatibility contracts define the supported runtime behavior.
 
 ## Next milestone
 
+The [application integration testing implementation plan](docs/implementation-plan.md)
+defines milestones 6–12 and their completion gates. It prioritizes external
+application adoption and compatibility before the snapshot/batching experiment
+listed below, which moves to milestone 12 in that plan.
+
 1. **Done:** Run the tests and strict type checking in GitHub Actions CI, along with lint and formatting checks, on Node 22, 24, and 26.
 2. **Done:** Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack. Verified by package-import contracts and the official native-stack flow with React Navigation hooks.
 3. **Done:** Add focus/blur and simulated hardware back events, safe-area and screens adapters; verify real application imports, focus cleanup, state retention, and mount isolation. Native rendering and transitions remain outside the headless contract.
