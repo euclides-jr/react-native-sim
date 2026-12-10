@@ -25,4 +25,6 @@ available through the explicit `react-native-sim-prototype/standalone` entry.
 - [Platform service contract and tested versions](docs/compatibility.md)
 - [Module resolution](docs/loading.md)
 - [Consumer coverage](docs/consumer-compatibility.md)
-- [Implementation plan](docs/implementation-plan.md)
+- [Architecture](docs/architecture.md)
+- [Current capabilities](docs/current-capabilities.md)
+- [Implementation roadmap and milestone index](docs/implementation-plan.md#milestone-index)

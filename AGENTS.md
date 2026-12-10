@@ -23,9 +23,9 @@ changing scoped behavior.
   when changing their versions. Do not copy APIs from another major version.
 - Keep React Navigation real. Import its packages directly; do not replace the
   navigator with a custom state machine or add re-export-only wrappers.
-- Keep the engine independent of React, native modules, and bootstrap side effects.
-  Snapshots and query results must not expose mutable engine state. IDs are local
-  to a snapshot; do not retain them across commits.
+- Use RNTL for application rendering, queries, and interactions. Keep the
+  standalone engine independent of React and platform side effects when
+  maintaining its compatibility entry points.
 - Keep module interception explicit and narrow. Verify which implementation
   actually loads; executing the native JS view with adapters is not evidence that
   UIKit or Android native screens ran. Do not hand-edit `node_modules` or generated
@@ -39,10 +39,11 @@ changing scoped behavior.
   sleeps. Actions await dispatch, not completion of timer-backed async handlers.
   Keep host/React-internal timers outside the simulated queue.
 - Native module registrations use factories for fresh per-simulation state. Keep
-  import-time spec lookup inside `createSimulator().run()` and reject unsupported
-  modules/methods rather than adding successful empty implementations.
-- Keep query visibility, accessibility, and pixel rendering distinct. Hidden
-  subtrees must stay unqueryable and non-interactive under the documented contract.
+  import-time spec lookup inside `withSimulation()`. Unsupported module
+  lookups and methods must fail explicitly.
+- Keep query visibility, accessibility, and pixel rendering distinct. RNTL
+  default queries exclude hidden elements. The compatibility contract records
+  how explicitly selected hidden elements behave.
 - For a semantic bug or new compatibility surface, add an observable regression
   at the lowest useful layer. Use package imports for integration evidence. Keep
   existing contracts passing and update `docs/compatibility.md` with support changes.

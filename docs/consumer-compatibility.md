@@ -15,6 +15,13 @@ platform behavior in a standard React Native Jest environment.
 
 Run `npm run test:rntl` for the repository integration and
 `npm run test:consumer` for the installed RNTL consumer. A separately
-developed application, native-device
-comparison, and additional dependency combinations are tracked in the
+developed application, native-device comparison, and additional dependency
+combinations are tracked in the
 [implementation plan](implementation-plan.md).
+
+The packed consumer installs a private archive in a temporary directory.
+Its application suites exercise the standard React Native preset and the
+public RNTL resolver, while its loader probes cover the explicit standalone
+compatibility paths. The injected transport and native storage factories are
+test-controlled. The suite does not establish support for arbitrary
+third-party native bindings or device storage.
