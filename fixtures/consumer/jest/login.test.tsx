@@ -1,21 +1,20 @@
 import { expect, jest, test } from "@jest/globals";
-import { renderLogin } from "./render-app.tsx";
+import { fireEvent, screen } from "@testing-library/react-native/pure.js";
+import { withApp } from "./render-app.tsx";
 import type { Transport } from "../app/session.tsx";
 
-test("renders the signed-out application with its normal providers", async () => {
-  const app = await renderLogin();
+const signIn = () => screen.getByRole("button", { name: "Sign in" });
+const email = () => screen.getByTestId("email-field");
 
-  expect(app.visible("Signed out")).toBeDefined();
-  expect(app.visible("No session")).toBeDefined();
-});
-
-test("editing the form does not submit a request", async () => {
+test("renders signed out without submitting while editing", async () => {
   const transport = jest.fn<Transport>();
-  const app = await renderLogin({ transport });
 
-  await app.type("Email", "reader@example.com");
-  expect(transport).not.toHaveBeenCalled();
-  expect(app.visible("No session")).toBeDefined();
+  await withApp("login", transport, {}, async () => {
+    expect(screen.getByText("Signed out")).toBeDefined();
+    await fireEvent.changeText(email(), "reader@example.com");
+    expect(screen.getByText("No session")).toBeDefined();
+    expect(transport).not.toHaveBeenCalled();
+  });
 });
 
 test.each([true, false])(
@@ -24,28 +23,32 @@ test.each([true, false])(
     const transport: Transport = () =>
       new Promise((resolve) => {
         setTimeout(
-          () => resolve({ ok, json: async () => ({ token: "fixture-token" }) }),
+          () =>
+            resolve({
+              ok,
+              json: async () => ({ token: "fixture-token" }),
+            }),
           25,
         );
       });
-    const app = await renderLogin({ transport });
-    const email = { testID: "email-field" };
-    const signIn = { role: "button", name: "Sign in" };
 
-    await app.type(email, "reader@example.com");
-    app.expectValue(email, "reader@example.com");
-    await app.press(signIn);
-    app.expectPresent({ text: "Signing in" });
-    app.expectEnabled(signIn, false);
+    await withApp("login", transport, {}, async ({ advanceTime }) => {
+      await fireEvent.changeText(email(), "reader@example.com");
+      expect(screen.getByDisplayValue("reader@example.com")).toBeDefined();
+      await fireEvent.press(signIn());
+      expect(screen.getByText("Signing in")).toBeDefined();
+      expect(
+        screen.getByRole("button", { name: "Sign in", disabled: true }),
+      ).toBeDefined();
 
-    await app.findBy(
-      { text: ok ? "Signed in" : "Sign in failed" },
-      { advanceTimers: true },
-    );
-    app.expectAbsent({ text: "Signing in" });
-    app.expectEnabled(signIn);
-    app.expectPresent({
-      text: ok ? "Welcome reader@example.com" : "No session",
+      await advanceTime(25);
+      expect(
+        await screen.findByText(ok ? "Signed in" : "Sign in failed"),
+      ).toBeDefined();
+      expect(screen.queryByText("Signing in")).toBeNull();
+      expect(
+        screen.getByText(ok ? "Welcome reader@example.com" : "No session"),
+      ).toBeDefined();
     });
   },
 );
@@ -57,16 +60,17 @@ test.each(["Signing in", "Saving session"])(
       .fn<Transport>()
       .mockRejectedValueOnce(new Error(message))
       .mockResolvedValueOnce(Response.json({ token: "retry-token" }));
-    const app = await renderLogin({ transport });
-    const signIn = { role: "button", name: "Sign in" };
 
-    await app.type({ testID: "email-field" }, "reader@example.com");
-    await app.press(signIn);
-    app.expectPresent({ text: message });
-    app.expectAbsent({ role: "button", name: "Cancel sign in" });
-    app.expectEnabled(signIn);
-    await app.press(signIn);
-    await app.findBy({ text: "Signed in" });
-    expect(transport).toHaveBeenCalledTimes(2);
+    await withApp("login", transport, {}, async () => {
+      await fireEvent.changeText(email(), "reader@example.com");
+      await fireEvent.press(signIn());
+      expect(await screen.findByText(message)).toBeDefined();
+      expect(
+        screen.queryByRole("button", { name: "Cancel sign in" }),
+      ).toBeNull();
+      await fireEvent.press(signIn());
+      expect(await screen.findByText("Signed in")).toBeDefined();
+      expect(transport).toHaveBeenCalledTimes(2);
+    });
   },
 );

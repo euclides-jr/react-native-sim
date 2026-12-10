@@ -1,7 +1,7 @@
 # RNTL platform compatibility
 
 The supported integration uses RNTL v14 with the standard React Native Jest
-preset and a fixture-scoped resolver. RNTL owns React rendering, queries,
+preset and a configurable scoped resolver. RNTL owns React rendering, queries,
 accessibility, visibility, assertions, UI events, and unmounting. React
 Navigation owns route state and focus.
 
@@ -18,7 +18,7 @@ Navigation owns route state and focus.
 | react-native-screens                     | 4.23.0           |
 | react-native-safe-area-context           | 5.6.2            |
 
-The RNTL integration was exercised on Node 26. The repository's Node engine
+CI runs the RNTL integration across Node 22, 24, and 26. The repository's Node engine
 range is Node 22.24+ or Node 24.24+.
 
 ## Native modules
@@ -45,9 +45,9 @@ RNTL async queries observe updates and do not advance the application clock.
 `back()` dispatches within the active scope and reports whether a subscriber
 handled the event. Delivery follows Android-style reverse registration order
 and stops on a handled event. The fixture verifies subscription, UI updates,
-and removal through the scoped adapter. React Navigation packages keep the
-standard preset's own resolution in this integration, so their automatic
-BackHandler subscriptions are outside the intercepted fixture modules.
+and removal through the scoped adapter. The resolver also routes React
+Navigation's native hook through the scoped binding. The installed consumer
+opens a screen, injects back, and asserts the previous screen's retained form.
 
 ## Inbound URLs
 

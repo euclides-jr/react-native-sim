@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { setTimeout as hostDelay } from "node:timers/promises";
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { mount } from "../src/index.ts";
+import { mount } from "../src/standalone.ts";
 
 test("queries visible scoped text and accessibility metadata without sharing snapshot state", async () => {
   const app = await mount(

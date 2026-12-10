@@ -35,7 +35,7 @@ module.exports = {
       ...standard,
       displayName: "minimal",
       resolver: "<rootDir>/experiments/rntl-v14/resolver.cjs",
-      testMatch: [flow, "<rootDir>/experiments/rntl-v14/minimal.test.tsx"],
+      testMatch: ["<rootDir>/experiments/rntl-v14/minimal.test.tsx"],
     },
   ],
 };

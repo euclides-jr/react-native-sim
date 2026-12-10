@@ -3,9 +3,9 @@ import { jest } from "@jest/globals";
 import {
   NativeModules,
   TurboModuleRegistry,
-} from "../../src/compat/native-modules.ts";
-import { BackHandler } from "../../src/compat/back-handler.ts";
-import { Linking } from "../../src/compat/linking.ts";
+} from "../compat/native-modules.ts";
+import { BackHandler } from "../compat/back-handler.ts";
+import { Linking } from "../compat/linking.ts";
 
 // The RN preset's resolver permits this explicit entry and preserves its mocks.
 const native = jest.requireActual<typeof ReactNative>("react-native/index.js");

@@ -60,3 +60,6 @@ jobs:
 
       - name: Install and check external consumer
         run: npm run test:consumer
+
+      - name: Run RNTL platform integration
+        run: npm run test:rntl

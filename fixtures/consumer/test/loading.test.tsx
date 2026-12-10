@@ -27,7 +27,7 @@ function run(source: string, platform = "ios") {
 
 test("C01: public ESM and CommonJS entry points load", async () => {
   const { stdout } = await run(
-    'import { mount, createSimulator } from "react-native-sim-prototype"; import { MemoryEngine } from "react-native-sim-prototype/engine"; import { createRequire } from "node:module"; const api = createRequire(import.meta.url)("react-native-sim-prototype"); console.log(typeof mount, typeof createSimulator, typeof api.mount, typeof MemoryEngine)',
+    'import { mount, createSimulator } from "react-native-sim-prototype/standalone"; import { MemoryEngine } from "react-native-sim-prototype/engine"; import { createRequire } from "node:module"; const api = createRequire(import.meta.url)("react-native-sim-prototype/standalone"); console.log(typeof mount, typeof createSimulator, typeof api.mount, typeof MemoryEngine)',
   );
 
   assert.equal(stdout.trim(), "function function function function");

@@ -64,6 +64,10 @@ export function LoginScreen() {
     }
   }
 
+  function submit() {
+    void signIn();
+  }
+
   return (
     <View>
       <Text>{status.message}</Text>
@@ -73,13 +77,13 @@ export function LoginScreen() {
         testID="email-field"
         value={email}
         onChangeText={setEmail}
-        onSubmitEditing={signIn}
+        onSubmitEditing={submit}
       />
       <Pressable
         accessibilityLabel="Sign in"
         accessibilityRole="button"
         disabled={status.phase !== "idle"}
-        onPress={signIn}
+        onPress={submit}
       >
         <Text>Sign in</Text>
       </Pressable>

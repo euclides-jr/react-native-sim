@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import React, { useState } from "react";
 import { FlatList, Pressable, Text, TextInput, View } from "react-native";
-import { mount } from "../src/index.ts";
+import { mount } from "../src/standalone.ts";
 
 test("FlatList renders keyed rows in data order and retains state across a reorder", async () => {
   function Row({ id }: { id: string }) {

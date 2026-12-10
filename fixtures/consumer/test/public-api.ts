@@ -3,7 +3,7 @@ import type {
   LoaderConfiguration,
   NativeModuleFactory,
   SimulationOptions,
-} from "react-native-sim-prototype";
+} from "react-native-sim-prototype/standalone";
 import type {
   RenderOptions,
   TestConfiguration,

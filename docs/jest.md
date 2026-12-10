@@ -10,16 +10,22 @@ integration, pass `--selectProjects minimal` to that command.
 
 ## First scoped test
 
-This example belongs in the repository integration directory. Import the RNTL
-`pure` entry so the scope can run RNTL cleanup before disposing its resources.
-Register the public matchers with Jest. The integration helper is local to the
-repository.
+Configure the [packed consumer's resolver](../fixtures/consumer/rntl-resolver.cjs)
+for your app directory and use the React Native preset. Add
+`react-native-sim-prototype` to the transform allowlist along with navigation
+dependencies. Install RNTL v14, then import the public `withSimulation` entry
+and RNTL's `pure` entry so cleanup runs inside the active scope. The example
+uses the repository's native storage fixture.
 
 ```tsx
 import { expect, jest, test } from "@jest/globals";
-import { toBeVisible } from "@testing-library/react-native/matchers";
-import { render, screen, userEvent } from "@testing-library/react-native/pure";
-import { withSimulation } from "./simulation.ts";
+import { toBeVisible } from "@testing-library/react-native/matchers.js";
+import {
+  render,
+  screen,
+  userEvent,
+} from "@testing-library/react-native/pure.js";
+import { withSimulation } from "react-native-sim-prototype";
 import type * as StorageExample from "../../examples/native-module-app.tsx";
 
 expect.extend({ toBeVisible });

@@ -26,6 +26,7 @@
     "sim-entry-exports": "file:./packages/native-exports",
     "sim-entry-main": "file:./packages/native-main",
     "tsx": "^4.19.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "@testing-library/react-native": "14.1.1"
   }
 }

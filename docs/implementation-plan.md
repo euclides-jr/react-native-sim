@@ -16,10 +16,8 @@ navigation contracts.
 - Keep Jest interception specific to the application imports that need
   platform bindings.
 
-The repository integration verifies this path with the existing navigation and
-storage examples. Before making the helper a public package API, validate the
-same setup in a separately installed consumer, including resolver
-configuration, teardown after failures, and import-time native specs.
+The packaged consumer verifies the public scope and resolver entries, real
+navigation, import-time native specs, and service teardown.
 
 ## Compatibility and isolation
 
@@ -30,8 +28,8 @@ configuration, teardown after failures, and import-time native specs.
   explicit.
 - Validate a separately developed React Native application through its normal
   imports and record the platform services that it needs.
-- Verify Android platform selection, the safe-area behavior needed by pilots,
-  and automatic navigator back wiring before adding those guarantees.
+- Verify Android platform selection and additional safe-area behavior when
+  those are needed by a pilot.
 - Compare matching flows on a device when available. Record differences in
   event behavior and timings.
 

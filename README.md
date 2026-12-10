@@ -16,10 +16,10 @@ npm run test:rntl
 npm run check
 ```
 
-The RNTL suite runs a standalone Jest project and verifies the platform
-integration against the same dependency tree. The integration currently lives
-in the repository and uses a resolver scoped to its fixtures. Bring a new
-application into scope through an explicit resolver configuration.
+Import `withSimulation` from the package root and configure Jest with
+`react-native-sim-prototype/rntl/resolver`. The packed consumer exercises these
+entries in a separate installation. The existing standalone renderer is
+available through the explicit `react-native-sim-prototype/standalone` entry.
 
 - [Jest setup and first test](docs/jest.md)
 - [Platform service contract and tested versions](docs/compatibility.md)

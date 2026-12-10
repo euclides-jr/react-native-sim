@@ -3,7 +3,7 @@ import { expect, test } from "@jest/globals";
 import { NativeModules, Text, TurboModuleRegistry } from "react-native";
 import { render, screen } from "@testing-library/react-native/pure";
 import { toBeVisible } from "@testing-library/react-native/matchers";
-import { withSimulation } from "./simulation.ts";
+import { withSimulation } from "../../src/index.ts";
 
 expect.extend({ toBeVisible });
 

@@ -1,25 +1,28 @@
+import React from "react";
 import { expect, test } from "@jest/globals";
-import { renderNavigation } from "./render-navigation.tsx";
+import {
+  render,
+  screen,
+  userEvent,
+} from "@testing-library/react-native/pure.js";
+import { withSimulation } from "react-native-sim-prototype";
+import { NavigationApp } from "../app/navigation.tsx";
+import { SafeAreaFixture } from "./safe-area.tsx";
 
-test("previews a profile and retains the form when navigating back", async () => {
-  const app = await renderNavigation();
+test("previews a profile and retains the form when scoped hardware back returns", async () => {
+  await withSimulation({}, async ({ advanceTime, back }) => {
+    await render(<NavigationApp />, { wrapper: SafeAreaFixture });
+    const user = userEvent.setup({ advanceTimers: advanceTime });
 
-  await app.type("Name", "Ada");
-  await app.press("Preview profile");
-  expect(app.visible("Profile for Ada")).toBeDefined();
+    await user.type(screen.getByLabelText("Name"), "Ada");
+    await user.press(screen.getByLabelText("Preview profile"));
+    expect(screen.getByText("Profile for Ada")).toBeDefined();
+    expect(screen.queryByText("Edit profile")).toBeNull();
 
-  await app.press("Back to profile form");
-  expect(app.visible("Edit profile")).toBeDefined();
-  await app.press("Preview profile");
-  expect(app.visible("Profile for Ada")).toBeDefined();
-});
-
-test("previous screen content is absent after navigation", async () => {
-  const app = await renderNavigation();
-
-  await app.type("Name", "Grace");
-  await app.press("Preview profile");
-  expect(() => app.visible("Edit profile")).toThrow();
-  await app.press("Back to profile form");
-  expect(() => app.visible("Profile for Grace")).toThrow();
+    expect(await back()).toBe(true);
+    expect(screen.getByText("Edit profile")).toBeDefined();
+    expect(screen.getByDisplayValue("Ada")).toBeDefined();
+    expect(screen.queryByText("Profile for Ada")).toBeNull();
+    expect(await back()).toBe(false);
+  });
 });

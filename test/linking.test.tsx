@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import React, { useEffect, useState } from "react";
 import { Linking, Text } from "react-native";
-import { mount } from "../src/index.ts";
+import { mount } from "../src/standalone.ts";
 
 test("initial and runtime URLs belong to the receiving mount", async () => {
   function Screen() {

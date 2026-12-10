@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { render, screen, userEvent } from "@testing-library/react-native/pure";
 import { toBeVisible } from "@testing-library/react-native/matchers";
-import { withSimulation } from "./simulation.ts";
+import { withSimulation } from "../../src/index.ts";
 
 expect.extend({ toBeVisible });
 

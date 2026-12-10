@@ -13,7 +13,8 @@ platform behavior in a standard React Native Jest environment.
 | Native events   | Scoped hardware back and URL callbacks update the rendered UI. Initial and runtime URLs route through React Navigation. |
 | Teardown        | RNTL unmount and cleanup run in scope before timers, factories, and subscriptions are discarded.                        |
 
-Run `npm run test:rntl` for the tested integration. The fixtures establish
-repository-level coverage. A separately developed consumer, native-device
+Run `npm run test:rntl` for the repository integration and
+`npm run test:consumer` for the installed RNTL consumer. A separately
+developed application, native-device
 comparison, and additional dependency combinations are tracked in the
 [implementation plan](implementation-plan.md).

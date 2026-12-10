@@ -4,7 +4,7 @@ import { Dimensions, FlatList, Platform, Pressable, Text } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native/pure";
 import { toBeVisible } from "@testing-library/react-native/matchers";
 import { NavigationApp } from "../../examples/navigation-app.tsx";
-import { withSimulation } from "./simulation.ts";
+import { withSimulation } from "../../src/index.ts";
 
 expect.extend({ toBeVisible });
 

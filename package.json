@@ -6,7 +6,6 @@
     "node": "^22.24.0 || >=24.24.0"
   },
   "scripts": {
-    "benchmark": "node --import tsx --import ./src/register.mjs bench/benchmark.tsx",
     "test": "node --import tsx --import ./src/register.mjs --test test/*.test.ts test/*.test.tsx",
     "test:engine": "node --experimental-strip-types --test test/engine*.test.ts",
     "test:consumer": "node scripts/test-consumer.mjs",
@@ -15,7 +14,7 @@
     "lint:fix": "npm run lint -- --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:jest && npm run test:consumer",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:jest && npm run test:consumer && npm run test:rntl",
     "test:jest": "jest --config test/jest.config.cjs --maxWorkers=2",
     "test:rntl": "tsc -p experiments/rntl-v14/tsconfig.json && jest --config experiments/rntl-v14/jest.config.cjs --runInBand"
   },
@@ -62,7 +61,9 @@
     "./jest/jest-preset": "./src/jest/preset.cjs",
     "./jest/runtime": "./src/jest/runtime.ts",
     "./src/*": "./src/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./standalone": "./src/standalone.ts",
+    "./rntl/resolver": "./src/rntl/resolver.cjs"
   },
   "peerDependencies": {
     "jest": "30.5.2",
@@ -72,7 +73,8 @@
     "react-native-screens": "4.23.0",
     "@react-navigation/native": "7.5.3",
     "@react-navigation/native-stack": "7.21.2",
-    "@react-navigation/routers": "^7.0.0"
+    "@react-navigation/routers": "^7.0.0",
+    "@testing-library/react-native": "^14.1.1"
   },
   "peerDependenciesMeta": {
     "jest": {
@@ -91,6 +93,9 @@
       "optional": true
     },
     "@react-navigation/routers": {
+      "optional": true
+    },
+    "@testing-library/react-native": {
       "optional": true
     }
   },

@@ -1,28 +1,32 @@
-import { act, cleanup } from "@testing-library/react-native/pure";
-import { installScheduling } from "../../src/scheduling.ts";
-import {
-  SimulationScope,
-  type SimulationOptions,
-} from "../../src/simulation.ts";
+import { act, cleanup } from "@testing-library/react-native/pure.js";
+import { installScheduling } from "../scheduling.ts";
+import { SimulationScope, type SimulationOptions } from "../simulation.ts";
 
-type Options = Omit<SimulationOptions, "engine">;
+export type PlatformOptions = Omit<SimulationOptions, "engine">;
+
+let active = false;
 
 export async function withSimulation<T>(
-  options: Options,
+  options: PlatformOptions,
   exercise: (controls: {
     advanceTime: (milliseconds: number) => Promise<void>;
     back: () => Promise<boolean>;
     deliverURL: (url: string) => Promise<void>;
   }) => Promise<T>,
 ): Promise<T> {
+  if (active) throw new Error("Run RNTL simulation scopes sequentially");
   const scope = new SimulationScope(options);
 
-  installScheduling();
+  active = true;
+
   try {
+    installScheduling();
+
     return await scope.run(async () => {
       try {
         return await exercise({
           async advanceTime(milliseconds) {
+            scope.ensureOpen();
             const target = scope.scheduler.now + milliseconds;
 
             if (milliseconds < 0 || !Number.isFinite(target))
@@ -44,6 +48,7 @@ export async function withSimulation<T>(
             scope.scheduler.now = target;
           },
           async back() {
+            scope.ensureOpen();
             let handled = false;
 
             await act(async () => {
@@ -53,6 +58,7 @@ export async function withSimulation<T>(
             return handled;
           },
           async deliverURL(url) {
+            scope.ensureOpen();
             await act(async () => {
               try {
                 scope.links.dispatch(url, (result) => scope.observe(result));
@@ -69,5 +75,6 @@ export async function withSimulation<T>(
     });
   } finally {
     scope.dispose();
+    active = false;
   }
 }
