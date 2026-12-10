@@ -101,5 +101,6 @@ The temporary installation is removed afterward. No package is published.
 The installation check compares React resolution from the app and installed API;
 the loading checks cover public exports, platform precedence, aliases, conditional
 exports, legacy native entries, assets, and unsupported paths. C01, C02, and C06
-are now positive regressions. C03/C04/C05 remain tracked application behavior
-gaps; richer queries and list support are subsequent milestones.
+are positive loading regressions. C04 and C05 have separate positive query
+regressions. The full catalog still requires list support (C03).
+See the [consumer compatibility inventory](consumer-compatibility.md).

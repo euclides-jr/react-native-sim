@@ -56,6 +56,59 @@ maintenance releases. No package-source workaround is applied.
 | Virtual scheduling  | App-context global timeouts, intervals, immediates, and frame callbacks wait for explicit advancement; stable deadline/FIFO order, cancellation, bounded draining, and close cleanup.                                                         |
 | URL listeners       | Registration/removal only; URL reads, opens, and event delivery remain unsupported.                                                                                                                                                           |
 
+## Queries and async observation
+
+```tsx
+const email = { testID: "email-field" };
+const signIn = { role: "button", name: "Sign in" };
+
+await app.type(email, "reader@example.com");
+app.expectValue(email, "reader@example.com");
+await app.press(signIn);
+app.expectEnabled(signIn, false);
+await app.findBy({ text: "Signed in" }, { advanceTimers: true });
+app.expectAbsent({ text: "Signing in" });
+```
+
+Selectors combine fields with AND. Text and name match exactly and are
+case-sensitive by default. Set `exact: false` for substring matching on those
+two fields. Test IDs, roles, input values, and requested state fields always
+match exactly. Text queries target Text hosts and concatenate their visible
+nested text in tree order, including original whitespace. For names, the
+simulator uses `aria-label`, then `accessibilityLabel`, then visible descendant
+text. Explicit `role` takes precedence over `accessibilityRole`; TextInput
+defaults to `textbox`. Roles on other hosts come from app markup. State covers
+disabled, selected, checked (including mixed), busy, and expanded. The
+corresponding ARIA prop takes precedence where provided. A control's own
+`disabled` prop also disables interaction. Input values reflect the declared
+`value`, then `defaultValue`, then an empty string. Native uncontrolled
+editing state is outside this contract.
+
+Use `within: { testID: "form" }` to search descendants of matching scope
+roots. Overlapping scopes yield each descendant once. All queries prune hidden
+subtrees. `getBy` and `expectPresent` require one result; `queryBy` returns
+undefined for zero and rejects duplicates; `queryAll` returns an array in tree
+order. `expectAbsent` requires zero results. `expectEnabled`, `expectValue`,
+and `expectState` check a single selected view. Query failures show matching
+candidates and a bounded visible tree excerpt. Legacy string actions and
+`visible(label)` keep exact label lookup. Snapshots and query results are
+copies; their IDs are local to the current snapshot. Actions accept selectors
+and resolve them against the current tree.
+
+`findBy` retries a unique query. `waitFor` retries failed simulator queries
+and Node/Jest assertions from a synchronous check and returns its successful
+result. Await these operations sequentially with other runtime actions. The
+runtime flushes React and microtasks before the first check and between checks.
+Ordinary waits poll on a host clock and leave virtual time untouched. With
+`advanceTimers: true`, waits use a virtual clock budget and check after advancing
+through polling points with scheduled work, including timers due at the timeout
+boundary. Virtual waits do not sleep for host I/O and have a total limit of
+1000 virtual callbacks per wait. Both modes default to a 1000 ms timeout and
+10 ms interval. Timeout errors include the last failure. Unexpected callback
+errors and unhandled application action rejections propagate.
+Use assertions or queries inside the callback so that a failed observation
+throws and can be retried.
+
 ## Runtime controls
 
 ```tsx
@@ -210,8 +263,8 @@ clock are simulated. This does not claim whole-process deterministic execution.
 The [external consumer inventory](consumer-compatibility.md) records installation,
 standalone screen mounting, service/store integration, and current adoption
 blockers against a separate npm install. Its full application entry remains
-blocked by FlatList; normal button markup also exposes ambiguous label matching.
-Expected-failure inventory tests do not establish support for those features.
+blocked by FlatList. The standalone login fixture uses role/name and test ID
+selectors to exercise submission and observe success and failure.
 
 - `examples/navigation-app.tsx` imports only public application dependencies;
   it knows nothing about the simulator runtime or adapters.

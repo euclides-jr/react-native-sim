@@ -172,7 +172,8 @@ not claim direct support for RNTL render, screen, userEvent, or its host-element
 matchers. Do not render the application a second time with RNTL or register a
 snapshot in its screen registry to imply compatibility. A future adapter must
 prove each supported query/matcher contract against one owned mount. Familiar
-queries and richer assertions remain planned for milestone 10.
+queries and assertions are documented in the
+[runtime query contract](compatibility.md#queries-and-async-observation).
 
 ## Validation and remaining blockers
 
@@ -185,7 +186,6 @@ The internal Jest suite checks static TSX loading, synthetic actions, native-sta
 host selection, service mocking, delayed API/store/native-module completion, cleanup
 after an intentional failing test, and timer rejection paths. `npm run check` runs
 it alongside the installed consumer. Consumer tests need no engine instrumentation
-or manual simulation scopes. C03/C04/C05 remain
-unsupported application features; passing Jest tests do not resolve lists, richer
-queries, or ambiguous button labels. Public package-root exports, iOS platform-file selection, and configured
+or manual simulation scopes. Role/name and test ID queries exercise sign-in against the original markup.
+The full application entry still requires list support (C03). Public package-root exports, iOS platform-file selection, and configured
 application assets now have passing consumer regressions.

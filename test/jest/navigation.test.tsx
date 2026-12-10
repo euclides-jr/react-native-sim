@@ -54,16 +54,22 @@ async function setup(ok = true) {
   return { simulator, app, services, persist, saved, hosts, transport };
 }
 
-test("runs the actual native-stack JS view and preserves the button-query blocker", async () => {
+test("queries controls in the actual native-stack JS view", async () => {
   const { app, hosts, transport } = await setup();
 
   expect(hosts.has("ScreenStack")).toBe(true);
   expect(hosts.has("Screen")).toBe(true);
-  app.visible("Signed out");
-  await app.type("Email", "reader@example.com");
+  const email = { testID: "email-field" };
+  const button = { role: "button", name: "Sign in" };
+
+  await app.type(email, "reader@example.com");
+  app.expectValue(email, "reader@example.com");
   await expect(app.press("Sign in")).rejects.toThrow(/found 2/);
   expect(transport).not.toHaveBeenCalled();
-  expect(() => app.visible("email-field")).toThrow(/found 0/);
+  await app.press(button);
+  app.expectEnabled(button, false);
+  await expect(app.press(button)).rejects.toThrow("Disabled view");
+  expect(transport).toHaveBeenCalledTimes(1);
 });
 
 test("Jest service mocks coexist with real navigation and scoped native storage", async () => {
