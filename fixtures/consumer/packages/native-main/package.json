@@ -1,0 +1,7 @@
+{
+  "name": "sim-entry-main",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./generic.cjs",
+  "react-native": "./native.cjs"
+}

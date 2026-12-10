@@ -4,7 +4,7 @@ module.exports = {
       displayName: "simulator",
       preset: "react-native-sim-prototype/jest",
       setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
-      testMatch: ["<rootDir>/jest/**/*.test.tsx"],
+      testMatch: ["<rootDir>/jest/**/*.test.{tsx,cjs}"],
     },
     {
       displayName: "ordinary",

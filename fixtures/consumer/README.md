@@ -11,25 +11,27 @@ From the repository root, run:
 npm run test:consumer
 ```
 
-This installs locked consumer dependencies, checks application/test types, and
-runs the consumer's Node inventory and Jest projects. In RTK environments, prefix commands with `rtk`.
-The root `npm run check` and CI run this command too.
+This packs the library into a private npm archive, copies this fixture and its
+lockfile into a temporary directory outside the checkout, and installs the
+archive there. npm updates the temporary lockfile for that archive; the checked-in
+lockfiles are unchanged. Types, loading probes, and Jest projects run against the
+installed package with no source-checkout dependency. The temporary directory is
+removed afterward. No package is published or device build started. In RTK
+environments, prefix commands with rtk. The root npm run check and CI run this too.
 
-The consumer installs the repository through `file:../..` with `install-links=true`.
-npm copies the package rather than symlinking the source checkout. A smoke test
-checks the installed runtime path and shared React/navigation resolution. A fresh
-`npm ci` is intentional: it refreshes the installed copy after runtime edits.
-The simulator remains a development dependency, separate from app dependencies.
-No package is published and no device build is started.
+The fixture's checked-in file dependency remains useful for local iteration:
+run `npm ci --prefix fixtures/consumer --ignore-scripts` to refresh that local copy.
+Consumer Node tests preload react-native-sim-prototype/register and import its
+public root API. Jest uses the public preset/runtime. No test setup uses simulator
+src subpaths. See [the loading contract](../../docs/loading.md).
 
-Tests temporarily import `react-native-sim-prototype/src/runtime.tsx` and preload
-`react-native-sim-prototype/src/register.mjs`. These installed source subpaths are
-an interim Node inventory setup. The Jest project uses the public preset and
-runtime entries documented in [the Jest contract](../../docs/jest.md).
 The navigation example uses only the simulator preset and renderNavigation();
 it needs no app-specific setup. Login tests use jest.setup.ts for shared native
-declarations and jest/render-app.tsx for static app imports and provider setup. They render, await actions, and assert with Jest; cleanup is automatic.
-Milestone 9 completes the broader public package and application-loading contract.
+declarations and jest/render-app.tsx for static app imports and provider setup.
+They render, await actions, and assert with Jest; cleanup is automatic.
+react-native-sim.config.cjs configures the fixture's @app alias and PNG descriptors
+for both Node and Jest. Tiny local packages under packages/ test conditional
+exports and legacy string react-native entries without native implementations.
 
 After installation, run `npm test --prefix fixtures/consumer` from the
 repository root to run the simulator, ordinary Node, and RN preset Jest projects.

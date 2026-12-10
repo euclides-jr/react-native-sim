@@ -1,0 +1,9 @@
+{
+  "name": "sim-entry-exports",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "react-native": "./native.cjs",
+    "default": "./generic.cjs"
+  }
+}

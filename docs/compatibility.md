@@ -11,7 +11,9 @@ preload flags. The Node bootstrap contract below remains the internal regression
 path. Jest uses transformed CommonJS execution, not native ESM; its timer and
 module-reload restrictions are documented separately.
 
-Register `tsx` and `src/register.mjs` before importing an app. Both ESM imports
+Register `tsx` and `react-native-sim-prototype/register` before importing an app.
+Public package exports and the shared Node/Jest platform, alias, package-entry,
+and asset rules are specified in [the loading contract](loading.md). Both ESM imports
 and CommonJS `require("react-native")` resolve to the host adapter. The loader also
 maps `react-native-safe-area-context` and `react-native-screens` to bounded
 adapters. Deep `react-native/*` imports and missing named exports fail explicitly.
@@ -29,7 +31,9 @@ against the adapters. Integration tests assert `ScreenStack` and `Screen` host
 nodes so accidentally selecting the portable view cannot pass unnoticed. This is
 not evidence of UIKit, Android, Fabric, or native screens execution.
 
-Bundled navigation PNG icons resolve to URI descriptors without image decoding.
+Configured application image assets and bundled navigation PNG icons resolve to
+URI descriptors without image decoding. Application files use the fixed iOS
+extension precedence; this does not add Android runtime support.
 Node 22.24+ or Node 24.24+ is required. Older releases such as 22.15 and 24.0 fail
 with the combined synchronous/tsx module loaders; the minimums are the verified
 maintenance releases. No package-source workaround is applied.

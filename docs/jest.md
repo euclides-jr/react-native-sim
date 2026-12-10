@@ -18,11 +18,11 @@ module.exports = {
 ```
 
 Run the normal `jest` command. No tsx preload, Node --import flag, or import of
-src/register.mjs is needed. The preset supplies resolution, transformation,
+the public Node register entry is needed. The preset supplies resolution, transformation,
 environment, and setup hooks. Its transformer owns an explicit Babel 7
-configuration and does not inherit application Babel plugins. Flow, arbitrary
-dependency transforms, and Metro-equivalent loading are not supported by this
-initial profile.
+configuration and does not inherit application Babel plugins. The shared [loading contract](loading.md) adds explicit aliases, application assets,
+iOS extension selection, and package entry rules. Flow, arbitrary dependency
+transforms, and Metro-equivalent loading remain unsupported.
 
 For application-native specs, declare factories once in jest.setup.ts before test
 files import the application. No factories are supplied automatically:
@@ -187,5 +187,5 @@ after an intentional failing test, and timer rejection paths. `npm run check` ru
 it alongside the installed consumer. Consumer tests need no engine instrumentation
 or manual simulation scopes. C03/C04/C05 remain
 unsupported application features; passing Jest tests do not resolve lists, richer
-queries, or ambiguous button labels. General package-root exports, platform-file
-selection, and application assets remain in the compatibility inventory.
+queries, or ambiguous button labels. Public package-root exports, iOS platform-file selection, and configured
+application assets now have passing consumer regressions.

@@ -6,7 +6,7 @@
     "test": "jest --maxWorkers=2",
     "typecheck": "tsc --noEmit",
     "test:jest": "npm test",
-    "test:node": "node --import tsx --import react-native-sim-prototype/src/register.mjs --test test/*.test.tsx"
+    "test:node": "node --import tsx --import react-native-sim-prototype/register --test test/*.test.tsx"
   },
   "dependencies": {
     "@react-navigation/native": "7.5.3",
@@ -23,6 +23,8 @@
     "@types/react": "^19.1.0",
     "jest": "30.5.2",
     "react-native-sim-prototype": "file:../..",
+    "sim-entry-exports": "file:./packages/native-exports",
+    "sim-entry-main": "file:./packages/native-main",
     "tsx": "^4.19.0",
     "typescript": "^5.8.0"
   }

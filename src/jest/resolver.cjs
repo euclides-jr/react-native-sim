@@ -1,4 +1,6 @@
 const path = require("node:path");
+const { createLoader } = require("../loader.cjs");
+const loaders = new Map();
 
 const adapters = {
   "react-native": "react-native.tsx",
@@ -33,5 +35,28 @@ module.exports = (request, options) => {
     return path.resolve(__dirname, "navigation-icon.cjs");
   }
 
-  return options.defaultResolver(request, options);
+  const root = options.rootDir ?? process.cwd();
+
+  if (!loaders.has(root)) loaders.set(root, createLoader(root));
+  const loader = loaders.get(root);
+
+  try {
+    const prepared = loader.prepare(request, options.basedir);
+    const selectedOptions = {
+      ...options,
+      conditions: [...(options.conditions ?? []), "react-native"],
+    };
+    const resolved = options.defaultResolver(prepared, selectedOptions);
+    const entry = loader.nativeEntry(request, resolved);
+    const filename =
+      entry === resolved
+        ? resolved
+        : options.defaultResolver(entry, selectedOptions);
+
+    loader.checkAsset(filename);
+
+    return filename;
+  } catch (error) {
+    throw loader.explain(error, request, options.basedir);
+  }
 };

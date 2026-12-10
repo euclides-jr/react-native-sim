@@ -189,6 +189,13 @@ setup simplification must not hide them or claim completed UI flows.
 
 ## Milestone 9 Application loading and public interface
 
+Implementation status: public Node/engine/bootstrap/type exports, a shared iOS
+resolver for Node and Jest, explicit alias/asset configuration, and packed-archive
+consumer validation are implemented. C01/C02/C06 have positive regressions.
+See [the loading contract](loading.md) for precise resolution and transformation
+boundaries. React and application-native packages are peers rather than bundled
+application dependencies.
+
 ### Implementation
 
 1. Complete the public package interface introduced for Jest and simple setup:
@@ -369,8 +376,6 @@ support a stable budget.
 
 ## Next implementation slice
 
-Start milestone 9 with the remaining general package interface and loader blockers
-C01/C02/C06. Preserve the simple Jest configure/render workflow and automatic
-cleanup while extending platform and asset resolution. Keep diagnostics in
-contract tests and use C05 for the milestone 10 action-query regression rather
-than changing the application's button markup.
+Start milestone 10 with role/name action queries and use C05 as the observable
+regression, preserving the original button markup. Add test ID queries for C04,
+bounded async observation, and diagnostics while keeping the simple Jest setup.

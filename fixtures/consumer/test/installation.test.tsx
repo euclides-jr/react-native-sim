@@ -5,8 +5,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 test("the consumer uses an installed copy and shares its React with the runtime", () => {
-  const runtime = import.meta
-    .resolve("react-native-sim-prototype/src/runtime.tsx");
+  const runtime = import.meta.resolve("react-native-sim-prototype");
   const requireRuntime = createRequire(runtime);
   const requireConsumer = createRequire(import.meta.url);
   const path = fileURLToPath(runtime);

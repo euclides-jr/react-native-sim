@@ -155,10 +155,10 @@ and snapshot/batching optimization.
 6. **Fixture implemented:** Add a separate npm consumer, installation/bootstrap smoke tests, and an executable [compatibility inventory](docs/consumer-compatibility.md). Full-app and button-submission blockers remain explicit. An independently developed second pilot is still outstanding; no existing-app adoption claim is made.
 7. **Implemented:** Add required Jest integration through a public preset/runtime entry, with verified resolution, transforms, mocks, timer ownership, teardown, and consumer tests run by Jest. See the Jest contract for supported versions and limitations.
 8. **Implemented:** Simplify setup/bootstrap with configure/render, shared app helpers, provider wrappers, static native-spec handles, and automatic cleanup. Ordinary tests use familiar Jest patterns; diagnostics stay in contract tests. The consumer also verifies coexistence with the actual RN Jest preset.
-9. **Next:** Complete public package exports and the consumer's platform/asset loading requirements. Queries, components, services, and isolation follow in milestones 10–13; snapshot/batching optimization moves to milestone 14.
+9. **Implemented:** Add public Node/engine/bootstrap/type exports, shared iOS file selection, package entries, configured aliases/assets, and packed-archive consumer validation. See [the loading contract](docs/loading.md).
+10. **Next:** Add role/name and test ID queries, richer assertions, async observation, and diagnostics. Components, services, and isolation follow in milestones 11–13; snapshot/batching optimization remains milestone 14.
 
-Run `npm run test:consumer` to install the consumer's locked dependencies, check
-its types, and run its tests. The command refreshes a copied local simulator
-package and is included in `npm run check` and CI. The fixture uses provisional
-installed source subpaths for Node inventory tests. Jest tests use public preset
-and runtime entries, shared native registration, and a small renderLogin helper.
+Run `npm run test:consumer` to pack the library and install its archive in a
+temporary consumer outside the checkout, then check types and run its tests.
+The command is included in `npm run check` and CI. Consumer setup uses public
+package entries, shared native registration, and small render helpers.
