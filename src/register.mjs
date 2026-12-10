@@ -1,8 +1,7 @@
 import { registerHooks } from "node:module";
+import { installScheduling } from "./scheduling.ts";
 
-globalThis.requestAnimationFrame ??= (callback) =>
-  setTimeout(() => callback(performance.now()), 16);
-globalThis.cancelAnimationFrame ??= (handle) => clearTimeout(handle);
+installScheduling();
 
 const adapters = new Map([
   ["react-native", new URL("./compat/react-native.tsx", import.meta.url).href],

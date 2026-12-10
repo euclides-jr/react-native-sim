@@ -45,9 +45,14 @@ Do not add nested `act()` in tests to compensate for an unflushed runtime method
 
 When changing timers or subscriptions, test ordering, cancellation, teardown, and
 isolation between mounts at the affected boundary. Prefer controlled clocks and
-explicit conditions over arbitrary sleeps. Current frame callbacks use real Node
-timers; do not describe them as a deterministic scheduler. Do not introduce Jest
-fake timers or RNTL cleanup assumptions into this Node harness.
+explicit conditions over arbitrary sleeps. App-context global timeouts, intervals,
+immediates, and frame callbacks use the simulation's virtual queue. Advance it
+through `app.advanceTime()` or bounded `app.runAllTimers()`; each callback flushes
+React before the next deadline. Native promises still use JS microtask checkpoints,
+and Date/performance clocks, explicit `node:timers` imports, and host I/O are not
+virtualized. Do not introduce Jest fake timers or RNTL cleanup assumptions into
+this Node harness. Test async handlers by awaiting dispatch, asserting intermediate
+state, then advancing the timer-backed completion.
 
 Run the smallest reproduction first and `npm run check` before handoff. State
 what the test proves and what still requires native/device evidence. Pinned

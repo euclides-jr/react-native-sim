@@ -6,12 +6,14 @@ const currentScope = new AsyncLocalStorage<BackScope>();
 
 export class BackScope {
   private handlers: Handler[] = [];
+  private closed = false;
 
   run<T>(callback: () => T): T {
     return currentScope.run(this, callback);
   }
 
   subscribe(handler: Handler) {
+    if (this.closed) throw new Error("App is closed");
     if (!this.handlers.includes(handler)) this.handlers.push(handler);
 
     return {
@@ -34,6 +36,7 @@ export class BackScope {
   }
 
   clear() {
+    this.closed = true;
     this.handlers = [];
   }
 }

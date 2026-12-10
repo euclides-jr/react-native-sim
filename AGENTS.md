@@ -10,6 +10,9 @@ than this runtime supports.
 - `src/engine.ts`: serializable snapshot/query contract.
 - `src/runtime.tsx`: React host-tree snapshots and synthetic interactions.
 - `src/register.mjs`: explicit process bootstrap and module resolution.
+- `src/simulation.ts`, `src/context.ts`: isolated lifetimes and async context;
+  `src/native-module-registry.ts`, `src/scheduler.ts`, `src/scheduling.ts` implement
+  per-simulation module instances and virtual global timers.
 - `src/compat/`: bounded platform adapters and fixed fixtures.
 - `examples/navigation-app.tsx`: application fixture importing public packages;
   type checked and linted alongside the implementation.
@@ -35,6 +38,12 @@ than this runtime supports.
   dummy browser globals just to make a test pass.
 - Own React updates and async `act()` inside runtime APIs. Tests await actions and
   close mounts in `finally`; do not suppress act warnings to hide pending updates.
+- Advance app timers with `advanceTime()` or bounded `runAllTimers()`, not real
+  sleeps. Actions await dispatch, not completion of timer-backed async handlers.
+  Keep host/React-internal timers outside the simulated queue.
+- Native module registrations use factories for fresh per-simulation state. Keep
+  import-time spec lookup inside `createSimulator().run()` and reject unsupported
+  modules/methods rather than adding successful empty implementations.
 - Keep query visibility, accessibility, and pixel rendering distinct. Hidden
   subtrees must stay unqueryable and non-interactive under the documented contract.
 - For a semantic bug or new compatibility surface, add an observable regression

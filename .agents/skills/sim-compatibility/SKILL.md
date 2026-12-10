@@ -34,6 +34,10 @@ React compatibility line. Verify the file that runs instead of assuming a
 - Implement a bounded behavior or reject it explicitly. An importable symbol, a
   registered listener, or a method returning successfully does not prove event
   delivery, native layout, gestures, or transitions work.
+- Register native module factories through simulation options. Import codegen-style
+  specs inside `createSimulator().run()` so import-time lookups have context; test
+  cached handles against another simulation to catch retained state. Required
+  lookups fail explicitly, while `TurboModuleRegistry.get()` may return `null`.
 - For dependency changes, preserve a single compatible React installation and
   regenerate the npm lockfile normally. Review dependency-tree and CI changes.
 

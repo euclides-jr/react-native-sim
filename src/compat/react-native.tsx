@@ -2,6 +2,8 @@ import React, { useRef } from "react";
 
 export { BackHandler } from "./back-handler.ts";
 
+export { NativeModules, TurboModuleRegistry } from "./native-modules.ts";
+
 function host(type: string) {
   return function Host({ ref: _ref, ...props }: any) {
     // No native ref or layout API is available in the headless renderer.

@@ -30,19 +30,21 @@ maintenance releases. No package-source workaround is applied.
 
 ## Supported behavior
 
-| Surface             | Contract                                                                                                                                                                                                                            |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core hosts          | `View`, `Text`, `Pressable`, `TextInput`, and `Image` produce host nodes; no native layout or ref methods.                                                                                                                          |
-| Queries             | Explicit accessibility labels override nested visible text. `hidden`, `accessibilityElementsHidden`, `aria-hidden`, and flattened `display: none` hide whole subtrees. Full ARIA parity is not implemented.                         |
-| Press/text actions  | Direct `onPress`/`onChangeText` invocation inside async `act()`; disabled and read-only views reject interaction. No responder negotiation or realistic gesture/key sequence.                                                       |
-| Styles and platform | Style creation/flattening/composition, absolute-fill constants, and a one-unit hairline. Fixed iOS 18 fixture, 390 × 844 logical units, scale/font scale 1, LTR. No device claim or dynamic `Dimensions` events.                    |
-| Navigation          | Official native-stack JS view; typed props, navigation hooks, route params, retained screen state, focus/blur, `useIsFocused`, and `useFocusEffect` cleanup. No forged blur events for removed screens.                             |
-| Screens             | `ScreenContainer`, `ScreenStack`, `ScreenStackItem`, and `Screen` host boundaries. Activity 0 hides descendants without unmounting; 1 and 2 allow content, subject to accessibility hiding. Native-stack supplies route visibility. |
-| Back                | Per-mount Android-style `hardwareBackPress` delivery, reverse registration order, duplicate-handler suppression, early consumption, removal, and cleanup. Unhandled back returns `false`; native app exit throws.                   |
-| Safe area           | Provider-owned initial metrics, nested initial inheritance, context hooks, and injected insets/frame changes. Missing-provider hooks throw. No device measurement or live native inset observer.                                    |
-| `SafeAreaView`      | Numeric padding/margin with edge arrays or additive/maximum/off modes; styles recompute when insets change. Percentage spacing on applied edges rejects. Computed props are tested, not pixels.                                     |
-| Animated            | Host wrappers, scalar values, `useAnimatedValue`, and a derived header-height scalar for navigation context. `timing`, `spring`, and invocation of bound native animated events throw.                                              |
-| URL listeners       | Registration/removal only; URL reads, opens, and event delivery remain unsupported.                                                                                                                                                 |
+| Surface             | Contract                                                                                                                                                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core hosts          | `View`, `Text`, `Pressable`, `TextInput`, and `Image` produce host nodes; no native layout or ref methods.                                                                                                                                    |
+| Queries             | Explicit accessibility labels override nested visible text. `hidden`, `accessibilityElementsHidden`, `aria-hidden`, and flattened `display: none` hide whole subtrees. Full ARIA parity is not implemented.                                   |
+| Press/text actions  | Direct `onPress`/`onChangeText` invocation inside async `act()`; disabled and read-only views reject interaction. No responder negotiation or realistic gesture/key sequence.                                                                 |
+| Styles and platform | Style creation/flattening/composition, absolute-fill constants, and a one-unit hairline. Fixed iOS 18 fixture, 390 × 844 logical units, scale/font scale 1, LTR. No device claim or dynamic `Dimensions` events.                              |
+| Navigation          | Official native-stack JS view; typed props, navigation hooks, route params, retained screen state, focus/blur, `useIsFocused`, and `useFocusEffect` cleanup. No forged blur events for removed screens.                                       |
+| Screens             | `ScreenContainer`, `ScreenStack`, `ScreenStackItem`, and `Screen` host boundaries. Activity 0 hides descendants without unmounting; 1 and 2 allow content, subject to accessibility hiding. Native-stack supplies route visibility.           |
+| Back                | Per-mount Android-style `hardwareBackPress` delivery, reverse registration order, duplicate-handler suppression, early consumption, removal, and cleanup. Unhandled back returns `false`; native app exit throws.                             |
+| Safe area           | Provider-owned initial metrics, nested initial inheritance, context hooks, and injected insets/frame changes. Missing-provider hooks throw. No device measurement or live native inset observer.                                              |
+| `SafeAreaView`      | Numeric padding/margin with edge arrays or additive/maximum/off modes; styles recompute when insets change. Percentage spacing on applied edges rejects. Computed props are tested, not pixels.                                               |
+| Animated            | Host wrappers, scalar values, `useAnimatedValue`, and a derived header-height scalar for navigation context. `timing`, `spring`, and invocation of bound native animated events throw.                                                        |
+| Native modules      | Explicit factories create lazy per-simulation JS instances. `NativeModules` and TurboModuleRegistry share them. Required misses, missing members, invalid/circular factories, and mutation fail; optional TurboModule `get()` returns `null`. |
+| Virtual scheduling  | App-context global timeouts, intervals, immediates, and frame callbacks wait for explicit advancement; stable deadline/FIFO order, cancellation, bounded draining, and close cleanup.                                                         |
+| URL listeners       | Registration/removal only; URL reads, opens, and event delivery remain unsupported.                                                                                                                                                           |
 
 ## Runtime controls
 
@@ -80,7 +82,109 @@ Use native-stack options `headerShown: false`, `animation: "none"`, and
 `gestureEnabled: false`. Requests for native headers, transitions, modal
 presentation, gestures, and freezing reject. Appearance/transition/dismissal
 callbacks are not synthesized; navigation focus events come from React Navigation.
-Frame callbacks still use ordinary Node timers, not a deterministic scheduler.
+Frame callbacks created inside app context now use the virtual queue below. Host
+callbacks outside simulation context keep ordinary Node timing.
+
+## Native module registration
+
+`mount(element, { engine?, nativeModules? })` creates a fresh simulation.
+`mount(element, engine)` remains available for existing engine consumers. Module
+registrations are named synchronous factories returning objects with own methods
+and constants. Use fresh state in each factory; returning the same shared object
+from several factories intentionally shares user-owned state and defeats isolation.
+
+For Codegen-style specs that call `getEnforcing()` during module evaluation,
+create the context before importing the app:
+
+```tsx
+import React from "react";
+import { createSimulator } from "../src/runtime.tsx";
+
+const simulator = createSimulator({
+  nativeModules: {
+    NativeStorage: () => {
+      const values = new Map<string, string>();
+      return {
+        getItem: (key: string) =>
+          new Promise<string | null>((resolve) => {
+            setTimeout(() => resolve(values.get(key) ?? null), 50);
+          }),
+        setItem: (value: string, key: string) => {
+          values.set(key, value);
+        },
+      };
+    },
+  },
+});
+try {
+  const { NativeModuleApp } = await simulator.run(
+    () => import("../examples/native-module-app.tsx"),
+  );
+  const app = await simulator.mount(<NativeModuleApp />);
+  await app.press("Load");
+  app.visible("loading");
+  await app.advanceTime(50);
+  app.visible("empty");
+} finally {
+  await simulator.close();
+}
+```
+
+A simulator owns one mount. Its `run()` provides initialization/import context;
+`close()` also disposes a simulator that has not mounted. Factory instances are
+lazy, reused within one simulation, and removed on close. No native modules are
+silently pre-registered. BackHandler and other existing host fixtures remain
+separate adapters, not real native bindings.
+
+`NativeModules.Name` and `TurboModuleRegistry.getEnforcing("Name")` reject missing
+modules. `TurboModuleRegistry.get("Name")` returns `null` for an unregistered
+optional dependency. Access outside a simulation context fails with guidance to
+use `createSimulator().run()`. Missing methods/constants and namespace/module
+assignment fail explicitly. The supported surface is named lookup and own-member
+access, not general enumeration or prototype-method emulation.
+
+Cached native handles and method functions resolve the current simulation at
+access/invocation time, so reusing the imported example in another app does not
+retain its first module instance. Normal ESM module caching still applies:
+constants destructured or other JS state captured once during import are not
+magically re-evaluated. This is a JS registry, not Codegen, JSI, a native bridge,
+or an automatic mock for arbitrary packages.
+
+## Virtual scheduling
+
+The bootstrap installs context-aware global timer functions. In a simulation,
+`setTimeout`, `setInterval`, `setImmediate`, and `requestAnimationFrame` enqueue
+work; their corresponding cancellation functions remove it. Outside a simulation,
+Node timers and any existing frame implementation keep host behavior. Handles in
+a simulation are numeric tokens, not Node Timeout/Immediate objects with methods
+such as `unref()` or `refresh()`. Cancelling another app's token cannot affect it.
+
+- Time starts at zero. `app.now()` reads milliseconds and `app.pendingTimers()`
+  counts queued callbacks, including callbacks scheduled by dependencies.
+- `await app.advanceTime(ms, limit = 1000)` runs deadlines through the target time.
+  `await app.runAllTimers(limit = 1000)` drains remaining work to its last deadline.
+  Both reject invalid arguments or excessive callback counts rather than hanging.
+- Equal deadlines run in insertion order. Timeout/immediate jobs due now run with
+  `advanceTime(0)`. Negative delays clamp to zero, intervals have a one-millisecond
+  minimum, and frames target the next 16-millisecond boundary with a virtual
+  timestamp. This is a defined headless queue, not full RN event-loop/frame parity.
+- React updates, effects, and native JS promise microtasks settle at each callback
+  boundary before another deadline is selected. Effect-created timers are based
+  on that deadline, not the final advancement target.
+- Actions await dispatch rather than an async handler's full completion. Immediate
+  promise work flushes normally; timer-backed completion requires explicit clock
+  advancement. Rejections from returned handler/timer promises are captured and
+  surface at an update/control boundary, without unhandled rejections.
+- Recurring intervals and recursive zero-delay timers must be cancelled or hit the
+  callback limit. After a callback error/limit, time stays at the last executed
+  deadline; callers can inspect state or close the app. Closing discards queued
+  work, subscriptions, registry instances, and deferred errors.
+
+Await controls sequentially; overlapping React `act()` operations are not a
+supported concurrency API. Native promises/microtasks use the JS engine, while
+Date, `performance.now()`, explicit `node:timers`/`node:timers/promises` imports,
+network, and filesystem I/O remain real. Only frame timestamps and the virtual
+clock are simulated. This does not claim whole-process deterministic execution.
 
 ## Evidence and boundaries
 
@@ -93,11 +197,15 @@ Frame callbacks still use ordinary Node timers, not a deterministic scheduler.
   removal during dispatch, propagated errors, and leaked-handler isolation.
 - `test/safe-area.test.tsx` checks context updates, nested providers, copied metrics,
   invalid input, missing providers, and rendered safe-area spacing props.
+- `test/native-modules.test.tsx` checks lazy/cached lookups, required and optional
+  misses, factory errors, isolated state, import-time specs, and async completion.
+- `test/scheduler.test.tsx` checks deadline/microtask order, state effects, frames,
+  cancellation, bounded recurrence, async errors, host timing, and mount isolation.
 - `test/screens.test.tsx` checks visibility/state retention and explicit rejection
   of unsupported native features. Existing engine/runtime tests preserve earlier
   contracts.
 
 Physical button input, native screen animations, layout, header measurement,
-modals, gestures, freezing, full accessibility parity, native modules, deep
-linking, and deterministic scheduling need further implementations and evidence.
+modals, gestures, freezing, full accessibility parity, actual native bindings, deep linking, and deterministic
+control of wall clocks or host I/O need further implementations and evidence.
 The adapters intentionally do not claim these capabilities.

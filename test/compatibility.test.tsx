@@ -115,10 +115,10 @@ test("the resolver supports CommonJS and rejects deep and unsupported named impo
         ...args,
         "--input-type=module",
         "-e",
-        'import { NativeModules } from "react-native"',
+        'import { UnsupportedNativeComponent } from "react-native"',
       ],
       { cwd },
     ),
-    /does not provide an export named 'NativeModules'/,
+    /does not provide an export named 'UnsupportedNativeComponent'/,
   );
 });

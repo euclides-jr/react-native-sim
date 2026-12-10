@@ -44,11 +44,14 @@ Mansion sources behind the project's compatibility and runtime-testing skills.
 
 - `src/engine.ts`: serializable tree, visibility-aware queries, replaceable Engine contract.
 - `src/runtime.tsx`: React adapter over the renderer's host tree, synthetic press and text change, host snapshots after interactions; nested text labels and read-only input enforcement.
+- `src/simulation.ts`, `src/context.ts`: per-simulation lifetime and async context for native modules, scheduling, and back events.
+- `src/native-module-registry.ts`, `src/scheduler.ts`, `src/scheduling.ts`: lazy module factories and an explicitly advanced virtual timer queue; host timers stay real outside simulation context.
 - `src/register.mjs`: Node module-resolution hooks for the simulation adapters and React Navigation's native container hooks; registered before application imports.
 - `src/compat/`: React Native hosts, per-mount back subscriptions, injectable safe-area contexts, and a bounded screens adapter.
 - `examples/navigation-app.tsx`: typed application using public React Native, safe-area, and React Navigation imports, without importing simulator code.
 - `test/flow.test.tsx`: application flow, focus/blur and focus-effect cleanup, hardware back, state retention, native JS view selection, and isolation between mounts.
 - `test/back-handler.test.tsx`, `test/safe-area.test.tsx`, `test/screens.test.tsx`: adapter behavior and unsupported-operation regressions.
+- `examples/native-module-app.tsx`, `examples/native-storage.ts`: normal application/spec imports using an async native module, exercised by `test/native-modules.test.tsx`.
 - `test/compatibility.test.tsx`: executable module-resolution and adapter contracts. See [the supported compatibility surface](docs/compatibility.md).
 
 ## React Native imports and navigation
@@ -78,6 +81,25 @@ accessibility label as a second argument. Context consumers and `SafeAreaView`
 spacing update inside `act()`. See [the contract](docs/compatibility.md) for the
 supported edge modes and restrictions.
 
+## Native modules and virtual time
+
+`mount(element, { nativeModules })` accepts named factories for simulated native
+modules; `mount(element, engine)` remains supported. `NativeModules` and
+`TurboModuleRegistry` resolve the active simulation's instances. Required missing
+modules and methods throw; optional `TurboModuleRegistry.get()` lookups return
+`null`.
+
+For native specs that perform lookup during import, create a simulator first,
+then import the app inside `simulator.run()`. See the
+[registration example and scheduling contract](docs/compatibility.md#native-module-registration).
+
+Timers created in app context are virtual. Use `await app.advanceTime(ms)` or
+`await app.runAllTimers()` to execute queued work; `app.now()` and
+`app.pendingTimers()` inspect the clock. Each callback flushes React updates before
+the next deadline. Async event handlers are invoked without waiting for their
+eventual completion: await the action to flush dispatch, then advance time for any
+timer-backed result. Closing clears timers, subscriptions, and module instances.
+
 ## Limitations
 
 React Native compatibility covers a small, tested headless surface, not the full
@@ -86,7 +108,10 @@ headless screens adapter; UIKit, Android native screens, and real hardware do no
 run. Focus/blur and focus-effect cleanup come from real React Navigation. Safe-area
 metrics are fixtures or injected events, not device measurements. Native headers,
 transitions, modals, gestures, freezing, and layout remain unsupported, as do
-native modules, URL delivery, network interception, native refs, and async waiting.
+actual native bindings, URL delivery, network interception, native refs, and async
+query waiting. Registered modules are explicit JS implementations, not native code.
+The virtual timer clock does not replace Date/performance clocks, host I/O, or the
+entire JS event loop.
 IDs are snapshot-local; press and text actions call handlers directly, not
 the RN responder system. Unsupported exports and deep imports fail; native URL
 operations and animated transitions throw. No performance claims. React Native's
@@ -98,5 +123,5 @@ compatibility contracts define the supported runtime behavior.
 1. **Done:** Run the tests and strict type checking in GitHub Actions CI, along with lint and formatting checks, on Node 22, 24, and 26.
 2. **Done:** Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack. Verified by package-import contracts and the official native-stack flow with React Navigation hooks.
 3. **Done:** Add focus/blur and simulated hardware back events, safe-area and screens adapters; verify real application imports, focus cleanup, state retention, and mount isolation. Native rendering and transitions remain outside the headless contract.
-4. Add native module registry and deterministic scheduling; fail on unsupported modules.
+4. **Done:** Add scoped native module factories, NativeModules/TurboModuleRegistry lookup, and deterministic global timer/frame scheduling with explicit advancement, cancellation, bounded draining, and cleanup. Unsupported required modules and methods fail explicitly.
 5. Benchmark snapshot and mutation costs; consider napi-rs implementation of Engine, with batched mutations and stable IDs only if profiling warrants it.
