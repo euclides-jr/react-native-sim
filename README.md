@@ -143,20 +143,20 @@ compatibility contracts define the supported runtime behavior.
 ## Next milestone
 
 The [application integration testing implementation plan](docs/implementation-plan.md)
-defines milestones 6–14 and their completion gates. Jest integration and simple
-setup/bootstrap are required next steps, followed by application compatibility
-and snapshot/batching optimization.
+defines milestones 6–14 and their completion gates. Component and interaction
+semantics are next, followed by services, isolation, and snapshot optimization.
 
 1. **Done:** Run the tests and strict type checking in GitHub Actions CI, along with lint and formatting checks, on Node 22, 24, and 26.
 2. **Done:** Add React Native module resolution and compatibility contracts; use real NavigationContainer and navigator, not the custom stack. Verified by package-import contracts and the official native-stack flow with React Navigation hooks.
 3. **Done:** Add focus/blur and simulated hardware back events, safe-area and screens adapters; verify real application imports, focus cleanup, state retention, and mount isolation. Native rendering and transitions remain outside the headless contract.
 4. **Done:** Add scoped native module factories, NativeModules/TurboModuleRegistry lookup, and deterministic global timer/frame scheduling with explicit advancement, cancellation, bounded draining, and cleanup. Unsupported required modules and methods fail explicitly.
 5. **Done:** Benchmark snapshot and mutation costs with independent repeats and CPU profiling. Full-snapshot copies dominate; defer napi-rs and stable IDs pending a measured incremental/batched protocol experiment. See [the baseline](docs/performance-baseline.md).
-6. **Fixture implemented:** Add a separate npm consumer, installation/bootstrap smoke tests, and an executable [compatibility inventory](docs/consumer-compatibility.md). Full-app and button-submission blockers remain explicit. An independently developed second pilot is still outstanding; no existing-app adoption claim is made.
+6. **Fixture implemented:** Add a separate npm consumer, installation/bootstrap smoke tests, and an executable [compatibility inventory](docs/consumer-compatibility.md). The full-app list blocker remains explicit. An independently developed second pilot is still outstanding; no existing-app adoption claim is made.
 7. **Implemented:** Add required Jest integration through a public preset/runtime entry, with verified resolution, transforms, mocks, timer ownership, teardown, and consumer tests run by Jest. See the Jest contract for supported versions and limitations.
 8. **Implemented:** Simplify setup/bootstrap with configure/render, shared app helpers, provider wrappers, static native-spec handles, and automatic cleanup. Ordinary tests use familiar Jest patterns; diagnostics stay in contract tests. The consumer also verifies coexistence with the actual RN Jest preset.
 9. **Implemented:** Add public Node/engine/bootstrap/type exports, shared iOS file selection, package entries, configured aliases/assets, and packed-archive consumer validation. See [the loading contract](docs/loading.md).
-10. **Next:** Add role/name and test ID queries, richer assertions, async observation, and diagnostics. Components, services, and isolation follow in milestones 11–13; snapshot/batching optimization remains milestone 14.
+10. **Implemented:** Add role/name and test ID queries, assertions, bounded async observation, and diagnostics. See [the query contract](docs/compatibility.md#queries-and-async-observation).
+11. **Next:** Extend component and interaction semantics to support the consumer form and list/detail flows.
 
 Run `npm run test:consumer` to pack the library and install its archive in a
 temporary consumer outside the checkout, then check types and run its tests.

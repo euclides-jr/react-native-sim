@@ -17,3 +17,35 @@ test("editing the form does not submit a request", async () => {
   expect(transport).not.toHaveBeenCalled();
   expect(app.visible("No session")).toBeDefined();
 });
+
+test.each([true, false])(
+  "observes loading and the result of signing in (ok: %s)",
+  async (ok) => {
+    const transport: Transport = () =>
+      new Promise((resolve) => {
+        setTimeout(
+          () => resolve({ ok, json: async () => ({ token: "fixture-token" }) }),
+          25,
+        );
+      });
+    const app = await renderLogin({ transport });
+    const email = { testID: "email-field" };
+    const signIn = { role: "button", name: "Sign in" };
+
+    await app.type(email, "reader@example.com");
+    app.expectValue(email, "reader@example.com");
+    await app.press(signIn);
+    app.expectPresent({ text: "Signing in" });
+    app.expectEnabled(signIn, false);
+
+    await app.findBy(
+      { text: ok ? "Signed in" : "Sign in failed" },
+      { advanceTimers: true },
+    );
+    app.expectAbsent({ text: "Signing in" });
+    app.expectEnabled(signIn);
+    app.expectPresent({
+      text: ok ? "Welcome reader@example.com" : "No session",
+    });
+  },
+);

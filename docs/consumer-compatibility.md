@@ -34,16 +34,16 @@ milestone implements the missing contract.
 ## Observed blockers
 
 C01, C02, and C06 are resolved within the [loading contract](loading.md).
-The other three remain required application-behavior work.
+Milestone 10 resolves C04 and C05 for the standalone login fixture. C03 remains open.
 
-| ID  | Status                                   | Regression                                                                                                             | Milestone   |
-| --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
-| C01 | Resolved                                 | Public root, engine, register, types, and Jest exports load from a packed archive; ESM/CommonJS share the app's React. | 9           |
-| C02 | Resolved for fixed iOS profile           | Conflicting .ios/.native/generic files resolve in documented order, with exact explicit extensions.                    | 9           |
-| C03 | Open                                     | Full application import rejects unsupported FlatList; the standalone profile navigation example works.                 | 11          |
-| C04 | Open                                     | The Email input's test ID cannot be queried through the existing label-only API.                                       | 10          |
-| C05 | Open                                     | A button label matching its child text is ambiguous; preserve original markup for the action-query regression.         | 10, then 11 |
-| C06 | Resolved for configured image extensions | Node ESM/CommonJS and Jest load descriptors, without decoding images.                                                  | 9           |
+| ID  | Status                                   | Regression                                                                                                             | Milestone |
+| --- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------- |
+| C01 | Resolved                                 | Public root, engine, register, types, and Jest exports load from a packed archive; ESM/CommonJS share the app's React. | 9         |
+| C02 | Resolved for fixed iOS profile           | Conflicting .ios/.native/generic files resolve in documented order, with exact explicit extensions.                    | 9         |
+| C03 | Open                                     | Full application import rejects unsupported FlatList; the standalone profile navigation example works.                 | 11        |
+| C04 | Resolved                                 | The Email input can be queried and edited by test ID.                                                                  | 10        |
+| C05 | Resolved                                 | Role/name disambiguates the original button from its child text and dispatches sign-in.                                | 10        |
+| C06 | Resolved for configured image extensions | Node ESM/CommonJS and Jest load descriptors, without decoding images.                                                  | 9         |
 
 `test/loading.test.tsx` isolates loader failures in fresh bootstrapped subprocesses.
 Query/interaction and service diagnostics live in the repository
@@ -57,17 +57,17 @@ as a list rendering or navigation pass.
 The standalone profile navigation example uses a small renderNavigation helper
 and no app-specific setup. Consumer tests exercise route parameters, forward/back
 navigation, retained form state, and absence of inactive screen content through
-visible outcomes. This bounded example does not resolve full-app blockers C03/C05.
+visible outcomes. The full-app list blocker C03 remains open.
 
-| Stage                        | Evidence                                                                                                                                                                                   | Boundary                                                                                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Installation/bootstrap       | npm installs the packed artifact outside the checkout; smoke checks prove consumer/runtime share React and navigation resolution.                                                          | All consumer setup uses public exports. The private archive is not published.                                                                                         |
-| Transformation               | Application TS/TSX imports and strict source/test checking succeed through tsx.                                                                                                            | No Flow, Babel-plugin, alias, or broad Metro compatibility claim.                                                                                                     |
-| Evaluation                   | Consumer Jest tests statically import SessionStorage after shared configure; internal simulator diagnostics exercise explicit scopes.                                                      | Required native registration is explicit; no arbitrary native package mocks.                                                                                          |
-| Mounting                     | LoginApp mounts through real NavigationContainer/native-stack and safe-area providers. Recording engine observes ScreenStack and Screen hosts.                                             | Headers, transitions, and gestures are explicitly disabled; native code does not execute.                                                                             |
-| Service and async completion | A controlled 25 ms response runs the app API client and store; advancing 24 then 1 ms verifies the intermediate and completed states. Request method/body and storage values are asserted. | Service methods are invoked directly because C05 blocks UI submission. Fetch/network interception, login validation, and UI loading/error states are not established. |
-| Error path                   | A failed response rejects through the API client and leaves a fresh session/store empty.                                                                                                   | No rendered login-error claim until the UI action can run.                                                                                                            |
-| Teardown                     | Consumer Jest hooks close mounts automatically. Internal lifecycle contracts verify closed actions reject and pending virtual work is discarded.                                           | Not a general open-handle audit or HTTP abort guarantee.                                                                                                              |
+| Stage                        | Evidence                                                                                                                                                                                   | Boundary                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Installation/bootstrap       | npm installs the packed artifact outside the checkout; smoke checks prove consumer/runtime share React and navigation resolution.                                                          | All consumer setup uses public exports. The private archive is not published.                                                  |
+| Transformation               | Application TS/TSX imports and strict source/test checking succeed through tsx.                                                                                                            | No Flow, Babel-plugin, alias, or broad Metro compatibility claim.                                                              |
+| Evaluation                   | Consumer Jest tests statically import SessionStorage after shared configure; internal simulator diagnostics exercise explicit scopes.                                                      | Required native registration is explicit; no arbitrary native package mocks.                                                   |
+| Mounting                     | LoginApp mounts through real NavigationContainer/native-stack and safe-area providers. Recording engine observes ScreenStack and Screen hosts.                                             | Headers, transitions, and gestures are explicitly disabled; native code does not execute.                                      |
+| Service and async completion | A controlled 25 ms response runs the app API client and store; advancing 24 then 1 ms verifies the intermediate and completed states. Request method/body and storage values are asserted. | Packaged consumer tests also submit through the login UI and assert loading and success. The transport is explicitly injected. |
+| Error path                   | A failed response leaves a fresh session/store empty and shows the failure in the login UI.                                                                                                | Covered with a controlled failing response.                                                                                    |
+| Teardown                     | Consumer Jest hooks close mounts automatically. Internal lifecycle contracts verify closed actions reject and pending virtual work is discarded.                                           | Not a general open-handle audit or HTTP abort guarantee.                                                                       |
 
 ## Deferred and excluded work
 
@@ -78,8 +78,6 @@ The following are planned requirements, not additional observed pilot failures:
 - Milestone 8 is implemented with shared native declarations, static app imports,
   configure/render, wrappers, per-render overrides, and verified automatic cleanup.
   A separate RN 0.80.2 preset project verifies existing setup/timer coexistence.
-- Milestone 10: bounded async queries, absence/multiple-match APIs, role/state/value
-  assertions, and diagnostics. Current consumer tests advance virtual time explicitly.
 - Milestone 11: text submission/focus semantics and configurable platform profiles.
   The app declares onSubmitEditing, but current tests do not dispatch it.
 - Milestone 12: restored sessions, request retry/cancellation, native events,
@@ -102,7 +100,5 @@ not supply import-time native state. Simulator infrastructure contracts live und
 outside the consumer fixture. Its Node tests retain only installation/loading
 probes, separate from ordinary application tests.
 Public interface and loading requirements C01/C02/C06 are implemented in milestone 9.
-The first milestone 10 query change should distinguish a button by role and name,
-using C05 as its observable regression rather than changing the button markup.
-Keep the full catalog import failure C03 until milestone 11 supplies real bounded
-list support.
+Milestone 10 resolves C04 and C05 with selectors and bounded observation while
+preserving the consumer markup. C03 remains open for milestone 11.

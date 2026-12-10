@@ -376,6 +376,6 @@ support a stable budget.
 
 ## Next implementation slice
 
-Start milestone 10 with role/name action queries and use C05 as the observable
-regression, preserving the original button markup. Add test ID queries for C04,
-bounded async observation, and diagnostics while keeping the simple Jest setup.
+Milestone 10 resolves C04/C05 using the existing login screen markup. Start
+milestone 11 with bounded list support for C03 and verify the full consumer
+catalog and detail flow.

@@ -58,7 +58,8 @@ using a small shared render helper.
   blocker rather than replacing the list.
 - `app/login.tsx` exports the same LoginScreen used by the full app and a
   standalone LoginApp entry with real navigation and safe-area providers.
-  Mounting works, but normal button markup currently yields ambiguous matches.
+  Tests select the email field by test ID and submit using the existing button role
+  and name. They observe loading, its disappearance, and success or failure.
 - `app/session.tsx` owns a small external store, API client, and a Codegen-style
   native storage spec. Services accept a transport through ordinary application
   dependency injection; production defaults to fetch. Tests configure explicit
@@ -67,9 +68,9 @@ using a small shared render helper.
   The extensionless import is intentionally outside strict NodeNext typechecking;
   its behavior is checked in a bootstrapped subprocess. PNG is a one-pixel fixture.
 
-The service tests invoke the real API/store methods directly because UI submission
-is blocked. They verify serialized requests, delayed completion, failure, storage
-writes, and rendered subscriber updates. Storage is an in-memory implementation
+The root service contract tests invoke the real API/store methods to verify
+serialized requests, delayed completion, failure, storage writes, and rendered
+subscriber updates. Storage is an in-memory implementation
 of a named app-native spec, not AsyncStorage package compatibility or disk
 persistence. The transport is controlled JS, not HTTP interception. Closing a
 simulation discards its pending virtual transport timer; it does not prove network

@@ -1,7 +1,18 @@
+import { setTimeout as hostDelay } from "node:timers/promises";
+import { performance } from "node:perf_hooks";
 import type React from "react";
 import { act } from "react";
 import { createRoot, type TestInstance } from "test-renderer";
-import { MemoryEngine, type Engine, type View } from "./engine.ts";
+import {
+  MemoryEngine,
+  QueryError,
+  queryError,
+  selectViews,
+  type AccessibilityState,
+  type Engine,
+  type Query,
+  type View,
+} from "./engine.ts";
 import { flattenStyle } from "./compat/react-native.tsx";
 import { SimulationScope, type SimulationOptions } from "./simulation.ts";
 import { validateMetrics } from "./compat/safe-area.tsx";
@@ -27,13 +38,47 @@ function isHidden(node: TestInstance): boolean {
   );
 }
 
-function textContent(node: TestInstance): string {
-  if (isHidden(node)) return "";
+function metadata(node: TestInstance, content: string): Partial<View> {
+  const props = node.props;
+  const legacy = props.accessibilityState;
+  const checked = props["aria-checked"] ?? legacy?.checked;
+  const boolean = (value: unknown) =>
+    typeof value === "boolean" ? value : undefined;
+  const string = (value: unknown) =>
+    typeof value === "string" ? value : undefined;
+  const state: AccessibilityState = {
+    disabled:
+      props.disabled === true ||
+      (props["aria-disabled"] ?? legacy?.disabled) === true,
+    selected: boolean(props["aria-selected"] ?? legacy?.selected),
+    busy: boolean(props["aria-busy"] ?? legacy?.busy),
+    expanded: boolean(props["aria-expanded"] ?? legacy?.expanded),
+    checked:
+      typeof checked === "boolean" || checked === "mixed" ? checked : undefined,
+  };
 
-  return node.children
-    .map((child) => (typeof child === "string" ? child : textContent(child)))
-    .join("");
+  return {
+    text: node.type === "Text" ? content : undefined,
+    testID: string(props.testID),
+    role:
+      string(props.role ?? props.accessibilityRole) ??
+      (node.type === "TextInput" ? "textbox" : undefined),
+    name:
+      string(props["aria-label"] ?? props.accessibilityLabel) ??
+      (content || undefined),
+    state,
+    value:
+      node.type === "TextInput"
+        ? (string(props.value ?? props.defaultValue) ?? "")
+        : undefined,
+  };
 }
+
+export type WaitOptions = {
+  timeout?: number;
+  interval?: number;
+  advanceTimers?: boolean;
+};
 
 export async function mount(
   element: React.ReactElement,
@@ -42,11 +87,7 @@ export async function mount(
   const options =
     "commit" in engineOrOptions ? { engine: engineOrOptions } : engineOrOptions;
 
-  return mountInScope(
-    element,
-    options.engine ?? new MemoryEngine(),
-    new SimulationScope(options),
-  );
+  return mountInScope(element, options.engine, new SimulationScope(options));
 }
 
 export function createSimulator(options: SimulationOptions = {}) {
@@ -63,11 +104,7 @@ export function createSimulator(options: SimulationOptions = {}) {
           "A simulator owns one mount; create another simulator for another app",
         );
       started = true;
-      mounted = await mountInScope(
-        element,
-        options.engine ?? new MemoryEngine(),
-        scope,
-      );
+      mounted = await mountInScope(element, options.engine, scope);
 
       return mounted;
     },
@@ -80,12 +117,14 @@ export function createSimulator(options: SimulationOptions = {}) {
 
 async function mountInScope(
   element: React.ReactElement,
-  engine: Engine,
+  customEngine: Engine | undefined,
   scope: SimulationScope,
 ) {
+  const engine = customEngine ?? new MemoryEngine();
   const renderer = createRoot({ textComponentTypes: ["Text"] });
   let closed = false;
   let nodes = new Map<number, TestInstance>();
+  let snapshot: View | undefined;
 
   function ensureOpen() {
     if (closed) throw new Error("App is closed");
@@ -106,34 +145,50 @@ async function mountInScope(
     nodes = new Map();
     let id = 0;
 
-    function visit(node: TestInstance): View[] {
+    function visit(node: TestInstance): { view: View; content: string } {
       const key = ++id;
+      const hidden = isHidden(node);
+      const children: View[] = [];
+      const text: string[] = [];
 
       nodes.set(key, node);
+      for (const child of node.children) {
+        if (typeof child === "string") text.push(child);
+        else {
+          const result = visit(child);
 
-      return [
-        {
+          children.push(result.view);
+          text.push(result.content);
+        }
+      }
+
+      const content = hidden ? "" : text.join("");
+
+      return {
+        content,
+        view: {
           id: key,
           type: node.type,
+          ...metadata(node, content),
           label:
             node.props.accessibilityLabel ??
-            (node.type === "Text" ? textContent(node) : undefined),
-          hidden: isHidden(node),
-          children: node.children.flatMap((c) =>
-            typeof c === "string" ? [] : visit(c),
-          ),
+            (node.type === "Text" ? content : undefined),
+          hidden,
+          children,
         },
-      ];
+      };
     }
 
-    engine.commit({
+    snapshot = {
       id: 0,
       type: "Root",
       hidden: false,
       children: renderer.container.children.flatMap((child) =>
-        typeof child === "string" ? [] : visit(child),
+        typeof child === "string" ? [] : [visit(child).view],
       ),
-    });
+    };
+    // The owned engine copies its input. Isolate the runtime tree from caller-supplied engines.
+    engine.commit(customEngine ? structuredClone(snapshot) : snapshot);
   }
 
   async function close() {
@@ -146,6 +201,7 @@ async function mountInScope(
       closed = true;
       scope.dispose();
       nodes.clear();
+      snapshot = undefined;
       engine.reset();
     }
   }
@@ -159,12 +215,166 @@ async function mountInScope(
     throw error;
   }
 
-  async function invoke(label: string, handler: string, ...args: unknown[]) {
+  function queryAll(query: Query) {
     sync();
-    const node = nodes.get(engine.find(label).id)!;
 
-    if (node.props.disabled || node.props.accessibilityState?.disabled)
-      throw new Error("Disabled view");
+    return selectViews(snapshot, query);
+  }
+
+  function single(query: Query, optional: boolean): View | undefined {
+    const matches = queryAll(query);
+
+    if (matches.length > 1 || (!optional && matches.length === 0))
+      throw queryError(
+        snapshot,
+        query,
+        matches,
+        optional ? "at most one visible view" : "one visible view",
+      );
+
+    return matches[0];
+  }
+
+  function getBy(query: Query): View {
+    return single(query, false)!;
+  }
+
+  function expectAbsent(query: Query) {
+    const matches = queryAll(query);
+
+    if (matches.length !== 0)
+      throw queryError(snapshot, query, matches, "no visible views");
+  }
+
+  async function waitFor<T>(
+    check: () => T,
+    options: WaitOptions = {},
+  ): Promise<T> {
+    const { timeout = 1000, interval = 10, advanceTimers = false } = options;
+
+    if (
+      !Number.isFinite(timeout) ||
+      timeout < 0 ||
+      timeout > 2_147_483_647 ||
+      !Number.isFinite(interval) ||
+      interval < 1 ||
+      interval > 2_147_483_647
+    )
+      throw new RangeError(
+        "Wait timeout must be nonnegative and interval at least 1 ms, within the host timer range",
+      );
+
+    const deadline = performance.now() + timeout;
+    const virtualDeadline = scope.scheduler.now + timeout;
+    let timerBudget = 1000;
+
+    await update(() => {});
+    for (;;) {
+      try {
+        const result = check();
+
+        if (
+          result &&
+          typeof (result as unknown as PromiseLike<unknown>).then === "function"
+        ) {
+          void Promise.resolve(result).catch(() => {});
+          throw new TypeError("waitFor requires a synchronous check");
+        }
+
+        return result;
+      } catch (error) {
+        if (
+          !(error instanceof QueryError) &&
+          !(
+            error instanceof Error &&
+            (error.name === "AssertionError" || "matcherResult" in error)
+          )
+        )
+          throw error;
+
+        const remaining = advanceTimers
+          ? virtualDeadline - scope.scheduler.now
+          : deadline - performance.now();
+
+        const nextTimer = advanceTimers
+          ? (scope.scheduler.next()?.due ?? Infinity)
+          : Infinity;
+
+        if (remaining <= 0 && nextTimer > virtualDeadline)
+          throw new Error(
+            `waitFor timed out after ${timeout} ms: ${error.message}`,
+            { cause: error },
+          );
+
+        const step = Math.min(interval, remaining);
+
+        if (advanceTimers) {
+          const now = scope.scheduler.now;
+          // Skip polling points at which no virtual callback can have run.
+          const idleSteps = Math.max(
+            1,
+            Math.ceil((nextTimer - now) / interval),
+          );
+          const target = Math.min(
+            virtualDeadline,
+            now + Math.max(step, idleSteps * interval),
+          );
+
+          timerBudget -= await advanceTo(target, timerBudget);
+        } else {
+          await update(async () => {
+            await hostDelay(step);
+          });
+        }
+      }
+    }
+  }
+
+  function visible(label: string) {
+    sync();
+
+    return engine.find(label);
+  }
+
+  function expectState(query: Query, state: AccessibilityState) {
+    const view = getBy(query);
+
+    for (const [key, expected] of Object.entries(state)) {
+      if (view.state?.[key as keyof AccessibilityState] !== expected)
+        throw queryError(
+          snapshot,
+          query,
+          [view],
+          `a view with state ${JSON.stringify(state)} (actual ${JSON.stringify(view.state)})`,
+        );
+    }
+
+    return view;
+  }
+
+  function expectValue(query: Query, value: string) {
+    const view = getBy(query);
+
+    if (view.value !== value)
+      throw queryError(
+        snapshot,
+        query,
+        [view],
+        "a view with the expected input value",
+      );
+
+    return view;
+  }
+
+  async function invoke(
+    target: string | Query,
+    handler: string,
+    ...args: unknown[]
+  ) {
+    const view = typeof target === "string" ? visible(target) : getBy(target);
+    const node = nodes.get(view.id)!;
+
+    if (metadata(node, "").state?.disabled) throw new Error("Disabled view");
     if (handler === "onChangeText" && node.props.editable === false)
       throw new Error("Read-only view");
     if (typeof node.props[handler] !== "function")
@@ -177,14 +387,22 @@ async function mountInScope(
   }
 
   return {
-    press: (label: string) => invoke(label, "onPress"),
-    type: (label: string, value: string) =>
+    press: (label: string | Query) => invoke(label, "onPress"),
+    type: (label: string | Query, value: string) =>
       invoke(label, "onChangeText", value),
-    visible(label: string) {
-      sync();
-
-      return engine.find(label);
-    },
+    getBy,
+    queryBy: (query: Query) => single(query, true),
+    queryAll,
+    expectPresent: getBy,
+    expectAbsent,
+    expectEnabled: (query: Query, enabled = true) =>
+      expectState(query, { disabled: !enabled }),
+    expectValue,
+    expectState,
+    waitFor,
+    findBy: (query: Query, options?: WaitOptions) =>
+      waitFor(() => getBy(query), options),
+    visible,
     async back(): Promise<boolean> {
       let handled = false;
 
@@ -212,9 +430,12 @@ async function mountInScope(
 
       if (!Number.isFinite(target))
         throw new RangeError("Virtual time overflow");
+      validateTimerLimit(limit);
       await advanceTo(target, limit);
     },
     async runAllTimers(limit = 1000) {
+      ensureOpen();
+      validateTimerLimit(limit);
       await advanceTo(Infinity, limit);
     },
     async setSafeArea(metrics: Metrics, label?: string) {
@@ -237,20 +458,24 @@ async function mountInScope(
     close,
   };
 
-  async function advanceTo(target: number, limit: number) {
-    ensureOpen();
+  function validateTimerLimit(limit: number) {
     if (!Number.isInteger(limit) || limit < 1)
       throw new RangeError("Timer limit must be a positive integer");
+  }
+
+  async function advanceTo(target: number, limit: number): Promise<number> {
+    ensureOpen();
     let fired = 0;
 
     while (
       (scope.scheduler.next()?.due ?? Infinity) <= target &&
       scope.scheduler.pending > 0
     ) {
-      if (fired++ >= limit)
+      if (fired >= limit)
         throw new Error(
           `Timer limit ${limit} exceeded; a recurring timer may still be active`,
         );
+      fired++;
       await update(async () => {
         scope.observe(scope.scheduler.fire());
       });
@@ -260,5 +485,7 @@ async function mountInScope(
       await update(async () => {
         scope.scheduler.now = target;
       });
+
+    return fired;
   }
 }
