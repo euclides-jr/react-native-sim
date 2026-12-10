@@ -4,12 +4,18 @@
 
 Enable existing React Native applications to test application flows in Node using
 their normal screens, providers, state, navigation, and service code. Native
-dependencies use explicit, bounded adapters. Application business logic should
-not need simulator-specific branches.
+dependencies use explicit, bounded adapters. Jest integration and a simple setup
+are required product capabilities. Teams must be able to add simulator integration
+tests to an existing Jest project using familiar test, assertion, and application
+wrapper patterns. Application business logic should not need simulator-specific
+branches.
 
 Feature completion means completion for a declared compatibility profile, not
 support for every React Native package. The first supported profile must have:
 
+- A supported Jest integration exercised from a separate consumer project.
+- One shared bootstrap configuration and a small render helper, with automatic
+  cleanup and no per-test loader or simulation-lifetime orchestration.
 - An installable public interface exercised from a separate consumer project.
 - Documented React, renderer, React Native, navigation, and Node version ranges.
 - Practical queries, assertions, interactions, and bounded async waiting.
@@ -38,15 +44,17 @@ Keep its methodology and results in [the performance baseline](performance-basel
 
 ## Delivery order
 
-| Milestone | Outcome                                                     | Depends on                    |
-| --------- | ----------------------------------------------------------- | ----------------------------- |
-| 6         | External consumer and compatibility inventory               | Existing baseline             |
-| 7         | Supported application loading and public package interface  | 6                             |
-| 8         | Queries, assertions, diagnostics, and async observation     | 6; consumer validation uses 7 |
-| 9         | Components and interactions required by pilot applications  | 7 and 8                       |
-| 10        | Services, native events, and complete application flows     | 7 through 9                   |
-| 11        | Isolation, compatibility matrix, and adoption documentation | 10                            |
-| 12        | Measured snapshot and batching optimization                 | 11                            |
+| Milestone | Outcome                                                     | Depends on        |
+| --------- | ----------------------------------------------------------- | ----------------- |
+| 6         | External consumer and compatibility inventory               | Existing baseline |
+| 7         | Jest integration                                            | 6                 |
+| 8         | Simple setup and bootstrap                                  | 7                 |
+| 9         | Supported application loading and public package interface  | 8                 |
+| 10        | Queries, assertions, diagnostics, and async observation     | 9                 |
+| 11        | Components and interactions required by pilot applications  | 9 and 10          |
+| 12        | Services, native events, and complete application flows     | 9 through 11      |
+| 13        | Isolation, compatibility matrix, and adoption documentation | 12                |
+| 14        | Measured snapshot and batching optimization                 | 13                |
 
 Milestones are ordered completion gates, not single large changes. Deliver each
 capability as a small change with its own observable regression. Do not assign
@@ -64,7 +72,8 @@ developed second pilot remains outstanding before claiming existing-app adoption
 
 1. Create a separate consumer fixture with its own package manifest and TypeScript
    configuration. Begin with the existing supported dependency versions and the
-   Node test runner; do not make test-runner migration a prerequisite.
+   Node test runner for the initial inventory. This historical fixture establishes
+   the baseline; milestone 7 adds the required Jest consumer path.
 2. Exercise a normal application entry with providers, real navigation, a form,
    a list/detail flow, a state store, an API client, and persistent storage.
 3. Keep application imports independent of simulator code. Put native factories
@@ -83,12 +92,92 @@ has a reproduction and is classified as required for the initial profile,
 explicitly deferred, or outside the headless contract. An existing independently
 developed app must be selected before claiming general application adoption.
 
-## Milestone 7 Application loading and public interface
+## Milestone 7 Jest integration
 
 ### Implementation
 
-1. Define package exports for the runtime, bootstrap registration, public types,
-   and adapter configuration. Retain direct relative imports inside the library.
+1. Add Jest to the consumer through npm and the checked-in lockfile. Inspect its
+   installed resolver, transformer, environment, and module-isolation APIs before
+   choosing an integration. Declare and test the initial supported Jest version.
+2. Provide an opt-in Jest preset/environment and the minimum public package entry
+   points needed to load it from the installed consumer. Move these prerequisites
+   forward from milestone 9; do not require consumers to import simulator source
+   files or launch Jest through a custom Node preload command.
+3. Install simulator resolution and scheduling before application evaluation in
+   Jest's module system. Do not assume Node registerHooks governs Jest imports.
+   Verify TS/TSX transformation, the declared ESM/CommonJS surface, one compatible
+   React installation, and the actual native-stack JS view selected.
+4. Exercise Jest test/expect, jest.fn, jest.mock, and test hooks. Verify adapter
+   selection and application service mocks coexist without mocking real
+   navigation. Allow ordinary Jest tests to run alongside simulator tests through
+   explicit configuration without changing their runtime globally.
+5. Define timer ownership between Jest and the simulator. Test real-timer mode
+   and the documented fake-timer mode or fail incompatible combinations clearly;
+   never leave two competing queues advancing the same application timers.
+6. Run installed-consumer smoke, mounting, service, and blocker scenarios in Jest.
+   Retain useful Node engine/runtime contracts and loader subprocess tests;
+   consumers must not need to migrate their existing suite to node:test.
+7. Investigate integration with installed React Native Testing Library versions
+   and renderer requirements. Record which actual RNTL APIs can be reused and
+   which need a simulator-facing API. Familiar naming alone is not compatibility;
+   do not introduce a second mount or renderer to satisfy a matcher.
+
+### Completion gate
+
+The installed consumer runs simulator tests using its normal Jest command and
+standard Jest assertions/mocks, with the documented preset/environment. Its
+existing ordinary Jest tests still pass. CI verifies worker/test-file isolation,
+failed-test teardown, module-mocking behavior, timer ownership, and navigation
+implementation selection. Jest support is required even if direct RNTL renderer
+interoperability needs a separately documented adapter.
+
+## Milestone 8 Simple setup and bootstrap
+
+### Implementation
+
+1. Replace consumer.test.tsx's infrastructure-heavy setup with one shared Jest
+   configuration and one application test utility. Keep factories, transport
+   fixtures, and provider defaults in that utility; keep engine recording and
+   package-resolution diagnostics in dedicated contract tests.
+2. Provide a small public render/mount interface with optional provider wrappers
+   and native adapter overrides. Ordinary tests should render their application,
+   await an action, and assert an outcome using Jest expect. Expose lower-level
+   controls for specialized tests without making them required boilerplate.
+3. Handle import-time native specs through shared bootstrap/lifecycle setup.
+   Prove the supported ordinary static application import path. If some specs
+   need deferred evaluation, contain that work in the shared application helper
+   rather than requiring every test to call simulator.run and dynamically import
+   the app. Preserve explicit missing-module errors and fresh module instances.
+4. Register automatic per-test cleanup through Jest lifecycle hooks. Close mounts,
+   timers, subscriptions, and native instances after passing, failing, and
+   partially initialized tests. Keep explicit close available for lifecycle tests;
+   regular consumer tests should not need try/finally around every render.
+5. Centralize async act ownership and expose intentional clock advancement through
+   the returned test interface. Document the minimal default workflow and how
+   application adapters differ from real native implementations.
+6. Test the smallest working configuration alongside an existing RN Jest setup.
+   Explain required preset composition, transform, or setup-file changes using
+   a concrete before/after example; avoid requiring a wholesale configuration
+   replacement or a custom runner.
+
+### Completion gate
+
+The consumer's ordinary tests use public imports, a shared app render helper,
+awaited actions, and Jest assertions. They contain no runtime source paths,
+createRoot/act management, recording engines, per-test dynamic import choreography,
+manual simulation scopes, or mandatory cleanup blocks. A fresh consumer can use
+one documented preset/environment configuration plus app-specific provider/adapter
+setup. Specialized isolation and loader probes remain separate. Existing C03/C05
+blockers stay explicit until their behavior is implemented in later milestones;
+setup simplification must not hide them or claim completed UI flows.
+
+## Milestone 9 Application loading and public interface
+
+### Implementation
+
+1. Complete the public package interface introduced for Jest and simple setup:
+   runtime, bootstrap registration, public types, and adapter configuration. Retain
+   direct relative imports inside the library.
 2. Produce an installable local package artifact and test it from the consumer.
    Separate application dependencies from library dependencies and peer
    requirements; ensure the consumer uses one compatible React installation.
@@ -112,7 +201,7 @@ verify the declared ESM/CommonJS surface, asset handling, platform selection,
 transformation, and useful unsupported-import failures. Existing navigation
 selection contracts still prove the official native JS view is loaded.
 
-## Milestone 8 Queries and async observation
+## Milestone 10 Queries and async observation
 
 ### Implementation
 
@@ -139,7 +228,7 @@ matches, disabled controls, and values. Tests cover late promise completion,
 virtual timers, timeout diagnostics, rejected async work, and hidden descendants.
 Runtime APIs continue to own act boundaries and emit no suppressed act warnings.
 
-## Milestone 9 Components and interaction semantics
+## Milestone 11 Components and interaction semantics
 
 ### Implementation
 
@@ -166,7 +255,7 @@ Regression tests cover observable event ordering, state retention, hidden and
 disabled interaction rejection, and teardown. Unsupported layout, gesture, and
 native rendering requests continue to fail clearly.
 
-## Milestone 10 Services and native events
+## Milestone 12 Services and native events
 
 ### Implementation
 
@@ -196,7 +285,7 @@ lifecycle scenarios where included in the supported profile. Assert user-visible
 outcomes and meaningful service effects. Verify listener, request, timer, and
 module cleanup after success and failure.
 
-## Milestone 11 Isolation and compatibility guarantees
+## Milestone 13 Isolation and compatibility guarantees
 
 ### Implementation
 
@@ -225,7 +314,7 @@ The compatibility contract lists supported behaviors, adapter fixtures, and
 remaining restrictions accurately. Existing-app adoption requires the independent
 pilot from milestone 6, not only the repository's own fixture.
 
-## Milestone 12 Snapshot and batching optimization
+## Milestone 14 Snapshot and batching optimization
 
 ### Implementation
 
@@ -249,21 +338,25 @@ support a stable budget.
 
 - Add observable regressions at the lowest useful layer and consumer integration
   evidence for newly supported public packages.
-- Use bootstrapped subprocesses for import/bootstrap contracts and mounted tests
-  for runtime behavior. Preserve the documented bootstrap order.
+- Use bootstrapped subprocesses for Node import/bootstrap contracts, Jest workers
+  for Jest resolver/setup contracts, and mounted tests for runtime behavior.
+  Preserve bootstrap order within each supported execution path.
 - Inspect the installed dependency source and lockfile before implementing
   upstream behavior. Do not hand-edit dependencies or generated lockfiles.
-- Await actions and close mounts in finally blocks. Test intermediate async state
-  before explicitly advancing virtual timers.
+- Await actions. Low-level runtime tests close mounts in finally blocks; Jest
+  consumer tests use the verified automatic cleanup from milestone 8. Test
+  intermediate async state before explicitly advancing virtual timers.
 - Run focused checks, then npm run check for implementation changes. Use the
   configured RTK prefix. Update docs/compatibility.md with each support change.
 - Keep unrelated tooling migrations, device builds, and publication machinery
   outside individual implementation changes.
 
-## First implementation slice
+## Next implementation slice
 
-Start milestone 6 with the external consumer fixture, an installation/bootstrap
-smoke test, and the compatibility inventory. Keep unsupported scenarios as
-explicitly tracked blockers rather than weakening runtime failures to make the
-fixture pass. Use the inventory to choose the first milestone 7 loader change
-and milestone 8 query extension.
+Start milestone 7 with an installed-consumer Jest smoke test and the public
+preset/environment entry needed to run it. Prove resolution and transformation
+before application evaluation, then add navigation and timer/mocking contracts.
+Use milestone 8 to simplify the consumer helper and move lifecycle ownership into
+the integration. Preserve node:test as an internal harness where useful; it is
+not a consumer adoption requirement. Resolve the remaining loader blockers in
+milestone 9 and query blockers in milestone 10.

@@ -36,14 +36,14 @@ milestone implements the missing contract.
 All six blockers are required for the initial application profile. Classification
 identifies where to implement them, without weakening current runtime contracts.
 
-| ID  | Stage                     | Minimal reproduction and observed result                                                                                                        | Needed behavior                                                                                                                       | Milestone |
-| --- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| C01 | Resolution                | `loading.test.tsx`: importing mount from the package root fails with ERR_MODULE_NOT_FOUND. Tests currently use installed source subpaths.       | Public runtime/bootstrap/type exports and a supported consumer setup.                                                                 | 7         |
-| C02 | Resolution                | `probes/platform-entry.ts` imports `./platform`; subprocess output is generic despite the iOS fixture and a sibling platform.ios.ts.            | Explicit platform extension precedence with conflicting-candidate tests.                                                              | 7         |
-| C03 | Module linking            | Importing the complete `app/app.tsx` fails because react-native has no FlatList export. LoginApp can mount separately.                          | Bounded list behavior enabling catalog and detail navigation without replacing application code.                                      | 9         |
-| C04 | Querying                  | The mounted Email input has testID email-field, but visible("email-field") finds zero matches.                                                  | A distinct test ID query contract; label matching must remain distinct.                                                               | 8         |
-| C05 | Interaction target lookup | The normal Sign in Pressable has an explicit label and a Text child with the same text. press("Sign in") finds two matches; no request is sent. | Role/name or otherwise explicitly scoped action queries that distinguish the button from its text without hiding valid query matches. | 8, then 9 |
-| C06 | Loading                   | Importing `probes/logo.png` fails with ERR_UNKNOWN_FILE_EXTENSION. The navigation-only icon rule does not cover application assets.             | Configured application asset descriptors with explicit decoding/rendering limits.                                                     | 7         |
+| ID  | Stage                     | Minimal reproduction and observed result                                                                                                        | Needed behavior                                                                                                                       | Milestone   |
+| --- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| C01 | Resolution                | `loading.test.tsx`: importing mount from the package root fails with ERR_MODULE_NOT_FOUND. Tests currently use installed source subpaths.       | Public runtime/bootstrap/type exports and a supported consumer setup (minimum Jest entries in 7, simple setup in 8).                  | 7–9         |
+| C02 | Resolution                | `probes/platform-entry.ts` imports `./platform`; subprocess output is generic despite the iOS fixture and a sibling platform.ios.ts.            | Explicit platform extension precedence with conflicting-candidate tests.                                                              | 9           |
+| C03 | Module linking            | Importing the complete `app/app.tsx` fails because react-native has no FlatList export. LoginApp can mount separately.                          | Bounded list behavior enabling catalog and detail navigation without replacing application code.                                      | 11          |
+| C04 | Querying                  | The mounted Email input has testID email-field, but visible("email-field") finds zero matches.                                                  | A distinct test ID query contract; label matching must remain distinct.                                                               | 10          |
+| C05 | Interaction target lookup | The normal Sign in Pressable has an explicit label and a Text child with the same text. press("Sign in") finds two matches; no request is sent. | Role/name or otherwise explicitly scoped action queries that distinguish the button from its text without hiding valid query matches. | 10, then 11 |
+| C06 | Loading                   | Importing `probes/logo.png` fails with ERR_UNKNOWN_FILE_EXTENSION. The navigation-only icon rule does not cover application assets.             | Configured application asset descriptors with explicit decoding/rendering limits.                                                     | 9           |
 
 `test/loading.test.tsx` isolates loader failures in fresh bootstrapped subprocesses.
 `test/consumer.test.tsx` exercises component/query failures against the installed
@@ -66,14 +66,18 @@ as a list rendering or navigation pass.
 
 The following are planned requirements, not additional observed pilot failures:
 
-- Milestone 8: bounded async queries, absence/multiple-match APIs, role/state/value
+- Milestone 7: required Jest preset/environment integration, mocks, transforms,
+  and explicit timer ownership.
+- Milestone 8: one shared app helper, simple bootstrap, static-import handling,
+  and verified automatic per-test cleanup.
+- Milestone 10: bounded async queries, absence/multiple-match APIs, role/state/value
   assertions, and diagnostics. Current consumer tests advance virtual time explicitly.
-- Milestone 9: text submission/focus semantics and configurable platform profiles.
+- Milestone 11: text submission/focus semantics and configurable platform profiles.
   The app declares onSubmitEditing, but current tests do not dispatch it.
-- Milestone 10: restored sessions, request retry/cancellation, native events,
+- Milestone 12: restored sessions, request retry/cancellation, native events,
   linking, and third-party storage/connectivity package integration. The first
   inventory does not imply these packages have been tested.
-- Milestone 11: independent-app coverage, repeated worker/process isolation, and
+- Milestone 13: independent-app coverage, repeated worker/process isolation, and
   expanded dependency combinations. Ordinary application stores still require
   fresh instances; the ESM module cache is not reset by simulation context.
 - Outside the headless contract: pixels, viewport visibility, native list
@@ -82,9 +86,12 @@ The following are planned requirements, not additional observed pilot failures:
 
 ## Next implementation choices
 
-Start milestone 7 with public package exports and update the smoke test to use
-them. Follow with the measured platform/asset loader blockers C02 and C06. The
-first milestone 8 query change should distinguish a button by role and name,
+Milestone 7 now makes Jest integration mandatory; milestone 8 simplifies setup
+and bootstrap. The current node:test helper is an infrastructure baseline, not
+an acceptable final consumer experience. Deliver the minimum public Jest entries
+from C01 in milestone 7, then shared app setup and automatic cleanup in milestone 8.
+Complete public interface and platform/asset requirements C02/C06 in milestone 9.
+The first milestone 10 query change should distinguish a button by role and name,
 using C05 as its observable regression rather than changing the button markup.
-Keep the full catalog import failure C03 until milestone 9 supplies real bounded
+Keep the full catalog import failure C03 until milestone 11 supplies real bounded
 list support.

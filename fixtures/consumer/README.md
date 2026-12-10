@@ -24,7 +24,11 @@ No package is published and no device build is started.
 
 Tests temporarily import `react-native-sim-prototype/src/runtime.tsx` and preload
 `react-native-sim-prototype/src/register.mjs`. These installed source subpaths are
-an interim setup, not the public package interface planned for milestone 7.
+an interim setup. Milestone 7 adds required Jest integration and its public
+entries; milestone 8 simplifies shared bootstrap, render helpers, and cleanup.
+Milestone 9 completes the broader public package and application-loading contract.
+The current setup helper is diagnostic infrastructure, not the intended consumer
+experience; ordinary integration tests should use familiar Jest patterns.
 
 ## Application entries and evidence
 

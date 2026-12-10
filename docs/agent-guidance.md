@@ -40,6 +40,11 @@ default guidance for the current TypeScript-only engine.
 
 ## Deliberately excluded
 
+The following exclusions describe the original research scope. The implementation
+plan now requires Jest integration in milestone 7 and simple bootstrap with
+verified automatic cleanup in milestone 8. Existing node:test guidance applies
+to internal regression tests; it does not prohibit the planned Jest consumer path.
+
 No package-manager migration, RNTL/Jest installation, automatic-cleanup assumption,
 native build requirement, changeset/release process, or user-wide skill install was
 adopted. RNTL's ban on agent Git mutations is its policy, not ours; this user's
