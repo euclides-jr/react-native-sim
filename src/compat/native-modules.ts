@@ -132,7 +132,9 @@ function moduleHandle(name: string): object {
   if (!handles.has(name))
     handles.set(
       name,
-      createModuleHandle(name, () => requireSimulation().modules.get(name)),
+      createModuleHandle(name, () =>
+        requireSimulation().device.modules.get(name),
+      ),
     );
 
   return handles.get(name)!;
@@ -163,8 +165,8 @@ function get<T extends object>(name: string): T | null {
 
   const scope = requireSimulation();
 
-  if (!scope.modules.has(name)) return null;
-  scope.modules.get(name);
+  if (!scope.device.modules.has(name)) return null;
+  scope.device.modules.get(name);
 
   return moduleHandle(name) as T;
 }

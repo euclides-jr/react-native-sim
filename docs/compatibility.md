@@ -21,6 +21,15 @@ Navigation owns route state and focus.
 CI runs the RNTL integration across Node 22, 24, and 26. The repository's Node engine
 range is Node 22.24+ or Node 24.24+.
 
+## Virtual device
+
+Each `withSimulation()` callback receives a fresh `device` with
+`advanceTime(ms)`, `back()`, and `deliverURL(url)`. The existing top-level
+controls invoke the same operations. A device owns the virtual clock, event
+subscriptions, native module instances, and the initial URL configured for
+its simulation. Closing the scope releases those resources and rejects
+further calls through retained device controls.
+
 ## Native modules
 
 Each scope instantiates registered modules lazily from synchronous factories.
@@ -38,7 +47,8 @@ lifetime.
 
 Application-context timeouts, intervals, immediates, and frame callbacks enter
 the scope's queue. Drive work using `advanceTime(ms)`. The queue runs callbacks
-in deadline and registration order, and the integration bounds each advance
+by deadline, breaking ties by queue insertion order. Each recurring interval
+occurrence gets a new queue position. The integration bounds each advance
 to 1,000 callbacks. Closing a scope discards queued timers. Promise microtasks,
 explicit Node timer imports, Date, performance, and I/O use host behavior.
 RNTL async queries observe updates and do not advance the application clock.

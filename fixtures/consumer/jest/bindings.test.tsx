@@ -219,3 +219,59 @@ test("the preset registry rejects inherited legacy table names", async () => {
     expect(module.read()).toBe("registered");
   });
 });
+
+test("each simulation device owns its clock, subscriptions, and native modules", async () => {
+  const calls: string[] = [];
+  const nativeModules = {
+    DeviceCounter: () => {
+      let count = 0;
+
+      return { increment: () => ++count };
+    },
+  };
+  const closedDevice = await withSimulation(
+    { initialURL: "sample://first", nativeModules },
+    async ({ device, back, deliverURL, advanceTime }) => {
+      expect(device).toEqual({ back, deliverURL, advanceTime });
+      expect(await Linking.getInitialURL()).toBe("sample://first");
+      expect(NativeModules.DeviceCounter.increment()).toBe(1);
+
+      BackHandler.addEventListener("hardwareBackPress", () => {
+        calls.push("back");
+
+        return true;
+      });
+      Linking.addEventListener("url", ({ url }) => calls.push(url));
+      setTimeout(() => calls.push("first timer"), 5);
+      setTimeout(() => calls.push("second timer"), 5);
+      setTimeout(() => calls.push("discarded timer"), 20);
+
+      expect(await device.back()).toBe(true);
+      await device.deliverURL("sample://event");
+      await device.advanceTime(5);
+
+      return device;
+    },
+  );
+
+  await withSimulation({ nativeModules }, async ({ device }) => {
+    expect(device).not.toBe(closedDevice);
+    await expect(closedDevice.back()).rejects.toThrow("App is closed");
+    await expect(closedDevice.deliverURL("sample://closed")).rejects.toThrow(
+      "App is closed",
+    );
+    await expect(closedDevice.advanceTime(20)).rejects.toThrow("App is closed");
+    expect(await Linking.getInitialURL()).toBeNull();
+    expect(NativeModules.DeviceCounter.increment()).toBe(1);
+    expect(await device.back()).toBe(false);
+    await device.deliverURL("sample://second");
+    await device.advanceTime(20);
+  });
+
+  expect(calls).toEqual([
+    "back",
+    "sample://event",
+    "first timer",
+    "second timer",
+  ]);
+});

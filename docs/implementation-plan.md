@@ -115,7 +115,7 @@ and validation through release readiness.
 | --------- | ----------------------------------------------------------- | -------- |
 | 0         | [Establish the baseline](#milestone-0)                      | Complete |
 | 1         | [Consistent native binding resolution](#milestone-1)        | Complete |
-| 2         | [Virtual Device Foundation](#milestone-2)                   | Next     |
+| 2         | [Virtual Device Foundation](#milestone-2)                   | Started  |
 | 3         | [Core React Native platform services](#milestone-3)         | Planned  |
 | 4         | [Clock and scheduling](#milestone-4)                        | Planned  |
 | 5         | [Native adapter framework](#milestone-5)                    | Planned  |
@@ -287,19 +287,24 @@ The virtual device should own:
 - Adapter lifecycle.
 - Resource disposal.
 
-### Tasks
+### Foundation implemented
 
-- [ ] Introduce a typed virtual device abstraction.
-- [ ] Integrate the existing simulation scope.
-- [ ] Integrate the existing native module registry.
-- [ ] Integrate the existing scheduler.
-- [ ] Move hardware back behaviour into the device model.
-- [ ] Move inbound URL behaviour into the device model.
-- [ ] Define platform service lifecycle contracts.
-- [ ] Define deterministic event ordering.
-- [ ] Define state mutation and observation contracts.
-- [ ] Define resource disposal contracts.
-- [ ] Preserve the existing public API where practical.
+Each simulation owns a typed virtual device with its own scheduler, native
+module registry, hardware back subscriptions, and inbound URL service.
+`withSimulation()` exposes those operations under `device` and preserves the
+existing top-level controls. Initial URL and native module factories still
+come from simulation options.
+
+The virtual clock orders timers by deadline, breaking ties by queue insertion
+order. Each recurring interval occurrence gets a new queue position. Hardware
+back checks subscriptions in reverse registration order and stops when handled.
+Inbound URLs notify a snapshot of subscriptions in registration order. RNTL
+flushes React updates for each operation and completes cleanup before device
+disposal. See the [compatibility contract](compatibility.md#virtual-device)
+for supported operations.
+
+Application lifecycle and display state are proposed in Milestone 3. The
+example below shows how those services could extend the device.
 
 ### Proposed developer experience
 

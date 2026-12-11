@@ -18,7 +18,7 @@ function activeRegistry() {
 
   scope?.ensureOpen();
 
-  return scope?.modules;
+  return scope?.device.modules;
 }
 
 function hasLegacyModule(key: string | symbol): boolean {
@@ -53,7 +53,7 @@ function moduleHandle(name: string): object {
           const registry = activeRegistry();
 
           if (registry?.has(name) || hasDeclaredNativeModule(name))
-            return requireSimulation().modules.get(name);
+            return requireSimulation().device.modules.get(name);
 
           return undefined;
         },

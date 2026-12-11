@@ -43,7 +43,7 @@ function activeLinks() {
   if (!scope) throw new Error("Linking requires an active simulation");
   scope.ensureOpen();
 
-  return scope.links;
+  return scope.device.links;
 }
 
 export const Linking = {

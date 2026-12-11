@@ -283,7 +283,7 @@ async function mountInScope(
       );
 
     const deadline = performance.now() + timeout;
-    const virtualDeadline = scope.scheduler.now + timeout;
+    const virtualDeadline = scope.device.scheduler.now + timeout;
     let timerBudget = 1000;
 
     await update(() => {});
@@ -311,11 +311,11 @@ async function mountInScope(
           throw error;
 
         const remaining = advanceTimers
-          ? virtualDeadline - scope.scheduler.now
+          ? virtualDeadline - scope.device.scheduler.now
           : deadline - performance.now();
 
         const nextTimer = advanceTimers
-          ? (scope.scheduler.next()?.due ?? Infinity)
+          ? (scope.device.scheduler.next()?.due ?? Infinity)
           : Infinity;
 
         if (remaining <= 0 && nextTimer > virtualDeadline)
@@ -327,7 +327,7 @@ async function mountInScope(
         const step = Math.min(interval, remaining);
 
         if (advanceTimers) {
-          const now = scope.scheduler.now;
+          const now = scope.device.scheduler.now;
           // Skip polling points at which no virtual callback can have run.
           const idleSteps = Math.max(
             1,
@@ -501,7 +501,7 @@ async function mountInScope(
     async deliverURL(url: string) {
       await update(async () => {
         try {
-          scope.links.dispatch(url, (result) => scope.observe(result));
+          scope.device.links.dispatch(url, (result) => scope.observe(result));
         } catch (error) {
           // Report after React commits updates from earlier listeners.
           scope.observe(Promise.reject(error));
@@ -512,7 +512,7 @@ async function mountInScope(
       let handled = false;
 
       await update(async () => {
-        handled = scope.back.dispatch();
+        handled = scope.device.back.dispatch();
       });
 
       return handled;
@@ -520,18 +520,18 @@ async function mountInScope(
     now() {
       ensureOpen();
 
-      return scope.scheduler.now;
+      return scope.device.scheduler.now;
     },
     pendingTimers() {
       ensureOpen();
 
-      return scope.scheduler.pending;
+      return scope.device.scheduler.pending;
     },
     async advanceTime(milliseconds: number, limit = 1000) {
       ensureOpen();
       if (!Number.isFinite(milliseconds) || milliseconds < 0)
         throw new RangeError("Time advance must be finite and nonnegative");
-      const target = scope.scheduler.now + milliseconds;
+      const target = scope.device.scheduler.now + milliseconds;
 
       if (!Number.isFinite(target))
         throw new RangeError("Virtual time overflow");
@@ -573,8 +573,8 @@ async function mountInScope(
     let fired = 0;
 
     while (
-      (scope.scheduler.next()?.due ?? Infinity) <= target &&
-      scope.scheduler.pending > 0
+      (scope.device.scheduler.next()?.due ?? Infinity) <= target &&
+      scope.device.scheduler.pending > 0
     ) {
       if (fired >= limit)
         throw new Error(
@@ -582,13 +582,13 @@ async function mountInScope(
         );
       fired++;
       await update(async () => {
-        scope.observe(scope.scheduler.fire());
+        scope.observe(scope.device.scheduler.fire());
       });
     }
 
     if (Number.isFinite(target))
       await update(async () => {
-        scope.scheduler.now = target;
+        scope.device.scheduler.now = target;
       });
 
     return fired;

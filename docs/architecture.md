@@ -20,8 +20,8 @@ JavaScript with Jest's React Native preset.
 
 The public package root exports `withSimulation`. A test configures the
 public `/rntl/resolver` factory, imports RNTL's `pure` entry, and renders inside
-the scope. The scope owns platform resources until RNTL unmount and cleanup
-complete. RNTL creates the single React render root.
+the scope. Its virtual device retains platform resources until RNTL unmount
+and cleanup complete. RNTL creates the single React render root.
 
 The resolver delegates ordinary requests to the standard RN resolver. Bare
 React Native imports in the Jest project share a facade that preserves RN's
@@ -32,8 +32,9 @@ and the native emitter boundary.
 
 ## State and lifecycle
 
-`SimulationScope` owns the native registry, virtual scheduler, back handlers,
-and inbound URL subscriptions. `AsyncLocalStorage` propagates scope identity
+Each `SimulationScope` creates a `VirtualDevice` with its own native registry,
+virtual scheduler, back handlers, and inbound URL subscriptions.
+`AsyncLocalStorage` propagates scope identity
 across application promises. Native factories instantiate lazily. Cached
 module handles look up the instance in the active scope on each call.
 Applications own their stores and JavaScript module cache behavior.
@@ -45,9 +46,12 @@ clock explicitly. The scope has a single active RNTL lifetime per module
 environment, and close discards pending timers, subscriptions, and native
 instances.
 
-A future virtual device can own the platform state shared by multiple
-adapters. Its native view runtime can track view state and commands alongside
-the React host tree without introducing another render root.
+The device initializes its services from simulation options. Native factories
+instantiate on first lookup. Adapters resolve the active device on each
+operation. RNTL finishes cleanup before the scope disposes the device, and
+retained controls reject further operations after disposal. The roadmap adds
+observable application, display, and other platform state through their
+respective services.
 
 ## Standalone dependencies
 

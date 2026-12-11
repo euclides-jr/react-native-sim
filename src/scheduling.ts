@@ -31,7 +31,7 @@ export function installScheduling(): void {
     const milliseconds = Math.max(0, Number(delay ?? 0));
     const interval = repeat ? Math.max(1, milliseconds) : undefined;
 
-    return scope.scheduler.schedule(
+    return scope.device.scheduler.schedule(
       () => callback(...args),
       repeat ? interval! : milliseconds,
       interval,
@@ -44,7 +44,7 @@ export function installScheduling(): void {
 
       if (!scope)
         throw new Error("Cancel simulated timers inside their owning app");
-      scope.scheduler.cancel(handle);
+      scope.device.scheduler.cancel(handle);
 
       return;
     }
@@ -75,7 +75,7 @@ export function installScheduling(): void {
     if (typeof callback !== "function")
       throw new TypeError("Timer callback must be a function");
 
-    return scope.scheduler.schedule(() => callback(...args), 0);
+    return scope.device.scheduler.schedule(() => callback(...args), 0);
   };
 
   host.clearImmediate = (handle: any) => {
@@ -90,11 +90,11 @@ export function installScheduling(): void {
     scope.ensureOpen();
     if (typeof callback !== "function")
       throw new TypeError("Frame callback must be a function");
-    const due = (Math.floor(scope.scheduler.now / 16) + 1) * 16;
+    const due = (Math.floor(scope.device.scheduler.now / 16) + 1) * 16;
 
-    return scope.scheduler.schedule(
-      () => callback(scope.scheduler.now),
-      due - scope.scheduler.now,
+    return scope.device.scheduler.schedule(
+      () => callback(scope.device.scheduler.now),
+      due - scope.device.scheduler.now,
     );
   };
 

@@ -1,4 +1,8 @@
-export { withSimulation, type PlatformOptions } from "./rntl/simulation.ts";
+export {
+  withSimulation,
+  type PlatformOptions,
+  type VirtualDeviceControls,
+} from "./rntl/simulation.ts";
 
 export { declareNativeModuleImports } from "./native-module-imports.ts";
 
