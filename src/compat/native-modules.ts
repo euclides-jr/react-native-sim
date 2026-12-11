@@ -3,47 +3,139 @@ import { hasDeclaredNativeModule } from "../native-module-imports.ts";
 
 const handles = new Map<string, object>();
 
-function moduleHandle(name: string): any {
-  if (!handles.has(name)) {
-    handles.set(
-      name,
-      new Proxy(Object.create(null), {
-        get(_target, key) {
-          if (key === Symbol.toStringTag) return "SimulatedNativeModule";
-          if (typeof key !== "string") return undefined;
-          const instance = requireSimulation().modules.get(name);
+export function createModuleHandle(
+  name: string,
+  resolve: () => Record<string, any> | undefined,
+  resolvePreset?: () => Record<string, any>,
+): object {
+  const currentInstance = () => resolve() ?? resolvePreset!();
 
-          if (!Object.hasOwn(instance, key))
-            throw new Error(
-              `Unsupported native method or constant: ${name}.${key}`,
-            );
-          const value = instance[key];
+  const handle: object = new Proxy(Object.create(null), {
+    get(_target, key) {
+      if (!resolvePreset && key === Symbol.toStringTag)
+        return "SimulatedNativeModule";
+      if (!resolvePreset && typeof key !== "string") return undefined;
+      const scoped = resolve();
+      const instance = scoped ?? resolvePreset!();
 
-          if (typeof value !== "function") return value;
+      if (scoped && key === Symbol.toStringTag) return "SimulatedNativeModule";
+      if (scoped && typeof key !== "string") return undefined;
+      if (scoped && !Object.hasOwn(instance, key))
+        throw new Error(
+          `Unsupported native method or constant: ${name}.${String(key)}`,
+        );
+      const value = Reflect.get(instance, key);
 
-          // Resolve again at call time so cached imports cannot bind another app's instance.
+      if (typeof value !== "function") return value;
+
+      function resolveMethod() {
+        const active = resolve();
+
+        if (active && !Object.hasOwn(active, key))
+          throw new Error(`Unsupported native method: ${name}.${String(key)}`);
+
+        const current = active ?? resolvePreset!();
+        const method = Reflect.get(current, key);
+
+        if (typeof method !== "function")
+          throw new Error(`Unsupported native method: ${name}.${String(key)}`);
+
+        return { current, method };
+      }
+
+      // Resolve again at call time so cached imports cannot bind another app's instance.
+      const call = (...args: unknown[]) => {
+        const { current, method } = resolveMethod();
+
+        return Reflect.apply(method, current, args);
+      };
+
+      if (!resolvePreset || Reflect.get(value, "_isMockFunction") !== true)
+        return call;
+
+      const mockCall = new Proxy(call, {
+        get(_target, property) {
+          const { method } = resolveMethod();
+
+          const control = Reflect.get(method, property);
+
+          if (
+            typeof property !== "string" ||
+            !(
+              property.startsWith("mock") ||
+              property === "withImplementation" ||
+              property === "getMockImplementation" ||
+              property === "getMockName"
+            ) ||
+            typeof control !== "function"
+          )
+            return control;
+
           return (...args: unknown[]) => {
-            const current = requireSimulation().modules.get(name);
+            const { method: activeMethod } = resolveMethod();
+            const activeControl = Reflect.get(activeMethod, property);
+            const result = Reflect.apply(activeControl, activeMethod, args);
 
-            if (
-              !Object.hasOwn(current, key) ||
-              typeof current[key] !== "function"
-            )
-              throw new Error(`Unsupported native method: ${name}.${key}`);
-
-            return current[key](...args);
+            return result === activeMethod ? mockCall : result;
           };
         },
-        set() {
-          throw new Error(
-            "Register native modules through simulation options, not by mutating NativeModules",
-          );
-        },
-      }),
-    );
-  }
+      });
 
-  return handles.get(name);
+      return mockCall;
+    },
+    has(_target, key) {
+      if (!resolvePreset) return false;
+      const scoped = resolve();
+
+      return scoped
+        ? Object.hasOwn(scoped, key)
+        : Reflect.has(resolvePreset(), key);
+    },
+    ownKeys() {
+      return resolvePreset ? Reflect.ownKeys(currentInstance()) : [];
+    },
+    getOwnPropertyDescriptor(_target, key) {
+      if (!resolvePreset) return undefined;
+      const descriptor = Reflect.getOwnPropertyDescriptor(
+        currentInstance(),
+        key,
+      );
+
+      if (!descriptor) return undefined;
+
+      return {
+        configurable: true,
+        enumerable: descriptor.enumerable ?? false,
+        get: () => Reflect.get(handle, key),
+      };
+    },
+    defineProperty() {
+      return false;
+    },
+    deleteProperty() {
+      return false;
+    },
+    preventExtensions() {
+      return false;
+    },
+    set() {
+      throw new Error(
+        "Register native modules through simulation options, not by mutating NativeModules",
+      );
+    },
+  });
+
+  return handle;
+}
+
+function moduleHandle(name: string): object {
+  if (!handles.has(name))
+    handles.set(
+      name,
+      createModuleHandle(name, () => requireSimulation().modules.get(name)),
+    );
+
+  return handles.get(name)!;
 }
 
 export const NativeModules = new Proxy(Object.create(null), {

@@ -17,6 +17,10 @@ export class NativeModuleRegistry {
     return this.factories.has(name);
   }
 
+  names(): Iterable<string> {
+    return this.factories.keys();
+  }
+
   get(name: string): Record<string, any> {
     if (!this.has(name)) throw new Error(`Unsupported native module: ${name}`);
     if (!this.instances.has(name)) {

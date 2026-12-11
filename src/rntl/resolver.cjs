@@ -1,30 +1,26 @@
-const path = require("node:path");
 const nativeResolver = require("react-native/jest/resolver");
 
-module.exports = function createPlatformResolver(applicationDirectories) {
-  const directories = applicationDirectories.map((directory) =>
-    path.resolve(directory),
-  );
-  const facade = require.resolve("./platform.ts");
+const bindings = new Map([
+  [
+    "react-native/Libraries/BatchedBridge/NativeModules",
+    require.resolve("./native-modules.ts"),
+  ],
+  [
+    "react-native/Libraries/TurboModule/TurboModuleRegistry",
+    require.resolve("./turbo-module-registry.ts"),
+  ],
+]);
 
+const facade = require.resolve("./platform.ts");
+
+module.exports = function createPlatformResolver() {
   return (request, options) => {
-    const basedir = path.resolve(options.basedir);
-    const navigation = basedir
-      .replaceAll("\\", "/")
-      .match(
-        /\/node_modules\/@react-navigation\/native\/lib\/(module|commonjs)$/,
-      );
+    // Relative imports within RN still use the preset's native bridge mocks.
+    // Package-qualified bindings are consistent for every importer in this project.
+    if (request === "react-native") return facade;
 
-    if (
-      request === "react-native" &&
-      (navigation ||
-        directories.some(
-          (directory) =>
-            basedir === directory || basedir.startsWith(directory + path.sep),
-        ))
-    )
-      return facade;
+    const binding = bindings.get(request.replace(/\.js$/, ""));
 
-    return nativeResolver(request, options);
+    return binding ?? nativeResolver(request, options);
   };
 };

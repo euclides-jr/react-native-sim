@@ -114,8 +114,8 @@ and validation through release readiness.
 | Milestone | Scope                                                       | Status   |
 | --------- | ----------------------------------------------------------- | -------- |
 | 0         | [Establish the baseline](#milestone-0)                      | Complete |
-| 1         | [Consistent native binding resolution](#milestone-1)        | Next     |
-| 2         | [Virtual Device Foundation](#milestone-2)                   | Planned  |
+| 1         | [Consistent native binding resolution](#milestone-1)        | Complete |
+| 2         | [Virtual Device Foundation](#milestone-2)                   | Next     |
 | 3         | [Core React Native platform services](#milestone-3)         | Planned  |
 | 4         | [Clock and scheduling](#milestone-4)                        | Planned  |
 | 5         | [Native adapter framework](#milestone-5)                    | Planned  |
@@ -187,6 +187,11 @@ The current architecture is understood, existing behaviour is documented, and al
 
 ## Milestone 1 — Consistent native binding resolution
 
+**Status:** Implemented for the tested Jest profile. See [module resolution](loading.md)
+for supported paths, preset behavior, and the installed consumer contract. The
+virtual device can supply factories and scope state through this binding layer
+without changing React Native's component or RNTL integration.
+
 ### Objective
 
 Ensure application code and third-party dependencies observe the same simulated platform.
@@ -201,18 +206,18 @@ A jsdom-like runtime requires consistent environment semantics regardless of imp
 
 ### Tasks
 
-- [ ] Investigate React Native's internal native module resolution.
-- [ ] Investigate `NativeModules` implementation.
-- [ ] Investigate `TurboModuleRegistry` implementation.
-- [ ] Investigate Codegen-generated native module specifications.
-- [ ] Investigate native event emitter implementations.
-- [ ] Investigate the React Native Jest preset's existing mocks.
-- [ ] Identify which APIs can retain their real JavaScript implementations.
-- [ ] Evaluate interception at internal native binding boundaries.
-- [ ] Evaluate interception through Jest module resolution.
-- [ ] Evaluate explicit platform facade interception as a fallback.
-- [ ] Document compatibility risks for each approach.
-- [ ] Select the narrowest reliable interception strategy.
+- [x] Investigate React Native's internal native module resolution.
+- [x] Investigate `NativeModules` implementation.
+- [x] Investigate `TurboModuleRegistry` implementation.
+- [x] Investigate Codegen-generated native module specifications.
+- [x] Investigate native event emitter implementations.
+- [x] Investigate the React Native Jest preset's existing mocks.
+- [x] Identify which APIs can retain their real JavaScript implementations.
+- [x] Evaluate interception at internal native binding boundaries.
+- [x] Evaluate interception through Jest module resolution.
+- [x] Evaluate explicit platform facade interception as a fallback.
+- [x] Document compatibility risks for each approach.
+- [x] Select the narrowest reliable interception strategy.
 
 ### Required test scenarios
 

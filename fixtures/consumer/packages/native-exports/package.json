@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "exports": {
-    "react-native": "./native.cjs",
-    "default": "./generic.cjs"
+    ".": {
+      "react-native": "./native.cjs",
+      "default": "./generic.cjs"
+    },
+    "./bindings": "./bindings.cjs"
   }
 }

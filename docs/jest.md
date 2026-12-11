@@ -10,8 +10,7 @@ integration, pass `--selectProjects minimal` to that command.
 
 ## First scoped test
 
-Configure the [packed consumer's resolver](../fixtures/consumer/rntl-resolver.cjs)
-for your app directory and use the React Native preset. Add
+Use the React Native preset and the [packed consumer's resolver](../fixtures/consumer/rntl-resolver.cjs). Add
 `react-native-sim-prototype` to the transform allowlist along with navigation
 dependencies. Install RNTL v14, then import the public `withSimulation` entry
 and RNTL's `pure` entry so cleanup runs inside the active scope. The example
@@ -55,7 +54,8 @@ test("loads a value from the platform", async () => {
 ```
 
 Import Codegen-style specs inside the scope when they resolve a native module
-during evaluation. Package-level JavaScript caches retain their regular
+during evaluation, or declare eager native specs in setup as described in
+[Module resolution](loading.md). Package-level JavaScript caches retain their regular
 lifetime. Native handles resolve instances in the active scope at call time.
 
 ## Timing and teardown

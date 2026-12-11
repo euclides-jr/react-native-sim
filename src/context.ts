@@ -8,7 +8,7 @@ export function requireSimulation(): SimulationScope {
 
   if (!scope)
     throw new Error(
-      "Native modules require an active simulation; use createSimulator().run() for import-time lookups",
+      "Native modules require an active simulation; import native specs inside withSimulation() or createSimulator().run()",
     );
   scope.ensureOpen();
 

@@ -25,3 +25,8 @@ public RNTL resolver, while its loader probes cover the explicit standalone
 compatibility paths. The injected transport and native storage factories are
 test-controlled. The suite does not establish support for arbitrary
 third-party native bindings or device storage.
+
+The binding contract also runs from an installed dependency and a nested
+application spec. It verifies both lookup APIs and supported deep paths,
+declared eager imports, fresh instances, and cached methods that resolve
+against the calling scope.

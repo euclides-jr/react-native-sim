@@ -9,3 +9,7 @@ export function declareNativeModuleImports(names: Iterable<string>) {
 export function hasDeclaredNativeModule(name: string): boolean | undefined {
   return declarations?.has(name);
 }
+
+export function declaredNativeModuleNames(): Iterable<string> {
+  return declarations ?? [];
+}

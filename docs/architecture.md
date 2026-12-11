@@ -23,14 +23,12 @@ public `/rntl/resolver` factory, imports RNTL's `pure` entry, and renders inside
 the scope. The scope owns platform resources until RNTL unmount and cleanup
 complete. RNTL creates the single React render root.
 
-The resolver delegates ordinary requests to the standard RN resolver. It
-redirects bare React Native imports from configured application directories
-and the tested React Navigation native entry directory. The facade forwards
-RN's original property descriptors with four scoped bindings: `NativeModules`,
-`TurboModuleRegistry`, `BackHandler`, and `Linking`. RNTL, Screens, Safe Area,
-and ordinary RN component behavior use the standard preset. Imports outside
-the configured directories and deep native imports can reach a different
-binding. The next milestone covers consistency across these boundaries.
+The resolver delegates ordinary requests to the standard RN resolver. Bare
+React Native imports in the Jest project share a facade that preserves RN's
+exports and supplies four bindings. Two package-qualified native lookup
+paths share those bindings. React Native's internal relative imports retain
+preset behavior. See [module resolution](loading.md) for the exact paths
+and the native emitter boundary.
 
 ## State and lifecycle
 

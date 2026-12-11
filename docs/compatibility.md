@@ -1,7 +1,7 @@
 # RNTL platform compatibility
 
 The supported integration uses RNTL v14 with the standard React Native Jest
-preset and a configurable scoped resolver. RNTL owns React rendering, queries,
+preset and a project-scoped resolver. RNTL owns React rendering, queries,
 accessibility, visibility, assertions, UI events, and unmounting. React
 Navigation owns route state and focus.
 
@@ -24,6 +24,9 @@ range is Node 22.24+ or Node 24.24+.
 ## Native modules
 
 Each scope instantiates registered modules lazily from synchronous factories.
+[Supported package imports](loading.md) share their scoped bindings across
+application code and dependencies. React Native internals keep the preset
+bridge and emitter.
 `NativeModules` and `TurboModuleRegistry` share those instances. Optional
 `TurboModuleRegistry.get()` returns null for missing modules; required
 lookups and unsupported members fail. Cached module handles resolve their
